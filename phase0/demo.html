@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrowthPlatform | Demo</title>
+<style>
+:root{font:16px system-ui;color:#182b33;background:#eef3f1}body{max-width:980px;margin:auto;padding:20px}
+header{background:#123d38;color:white;padding:24px;border-radius:16px}h1{margin:0}p{line-height:1.5}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;margin-top:18px}
+section,article{background:white;border:1px solid #d4ded8;border-radius:12px;padding:16px}label{display:block;font-weight:600;margin-top:10px}
+select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #b6c5bf;margin:6px 4px 6px 0}select{max-width:100%}
+button{background:#155e52;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #eea43a}
+#summary{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.metric{background:white;border-radius:8px;padding:12px;flex:1;min-width:95px}
+#queue{display:grid;gap:10px}#status{min-height:1.5em}small{display:block;color:#47635c}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+</style>
+<script defer src="/demo.js"></script>
+</head>
+<body><header><h1>GrowthPlatform</h1><p>Synthetic workflow preview — no real messages, appointments or payments. Use only the supplied sample options.</p></header>
+<div id="summary" aria-label="Simulated owner report"></div>
+<main><section><h2>New sample enquiry</h2><form id="intake"><label for="pack">Industry</label><select id="pack"></select><div id="fields"></div><button id="submit" type="submit">Capture sample lead</button></form><p id="status" role="status" aria-live="polite"></p></section>
+<section><h2>Staff queue and outcomes</h2><div id="queue"></div></section></main>
+</body></html>

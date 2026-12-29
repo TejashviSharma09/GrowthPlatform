@@ -1,0 +1,45 @@
+# Progress tracker
+
+Current phase: 0. Reviewed base: 4a1b6051fe502f6736d07aac4dfa82ab0089c900.
+The original five Phase 0 sections are expanded below. Work status is separate
+from commercial validation. No customer facts are recorded here.
+
+Statuses: NOT_STARTED, IN_PROGRESS, READY_FOR_REVIEW, BLOCKED, COMPLETE.
+COMPLETE requires recorded acceptance evidence. READY_FOR_REVIEW means a
+deliverable exists but its integration or acceptance is not yet confirmed.
+
+| ID | Task | Status | Evidence / next action |
+|---|---|---|---|
+| 0.1 | Repository governance and tracking | READY_FOR_REVIEW | Apply patch, run governance checks, review and commit |
+| 0.2 | Market segmentation and niche prioritisation | READY_FOR_REVIEW | ICP and scorecard prepared; field ranking pending |
+| 0.3 | Build 50-prospect pipeline | READY_FOR_REVIEW | 50 empty slots and pipeline procedure; real prospects pending |
+| 0.4 | Conduct 20 discovery interviews | READY_FOR_REVIEW | Interview guide and evidence worksheet; interviews pending |
+| 0.5 | Compare competing solutions and workflows | READY_FOR_REVIEW | Comparison method and matrix; operator evidence pending |
+| 0.6 | Map workflows and domain entities | READY_FOR_REVIEW | Workflow map and pure transition tests prepared |
+| 0.7 | Define industry pack contracts | READY_FOR_REVIEW | Strict salon/gym config and tests prepared |
+| 0.8 | Build synthetic demonstration | READY_FOR_REVIEW | Loopback synthetic demo and API/concurrency tests prepared; owner demo pending |
+| 0.9 | Pricing and unit economics | READY_FOR_REVIEW | Tested cost and break-even calculator; actual costs pending |
+| 0.10 | Sales demonstrations and negotiation | READY_FOR_REVIEW | Demo script and pipeline template; proposals and sales pending |
+| 0.11 | Pilot scope and onboarding readiness | READY_FOR_REVIEW | Scope and readiness worksheets; signed scope/payment and live gates pending |
+| 0.12 | Phase exit review | READY_FOR_REVIEW | Exit checklist and Phase 1 handoff; commercial gate incomplete |
+
+## Task 0.1 acceptance
+
+- Root documentation, contribution and agent guidance present.
+- Architecture and quality standards, risk register, task template and private
+  evidence rules present.
+- All 19 original roadmap files preserved.
+- Governance checker and unit tests pass on the applied patch.
+- Founder reviews the patch, records integration evidence and marks 0.1 COMPLETE.
+- Branch protection configuration is a manual administrative follow-up, not a
+  claimed change or a blocker for the documentation task.
+
+## Phase 0 exit
+
+See [validation guide](../roadmap/03_Phase_0_Validation.md). Targets:
+50 prospects, 20 discovery interviews, two compared segments, three owners with
+a repeated problem, one tested synthetic demo and one paid scoped pilot.
+Record baseline, authorized access, accountable operator, cap, date and metric.
+If technical Phase 1 learning begins early, commercial Phase 0 remains incomplete.
+No live launch until appropriate security, deployment and business gates pass.
+Next task after 0.1 acceptance: 0.2.

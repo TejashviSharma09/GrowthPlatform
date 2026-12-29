@@ -1,0 +1,93 @@
+"""Structural checks for Phase 0 documentation; no third-party dependencies."""
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+STATUS = {"NOT_STARTED", "IN_PROGRESS", "READY_FOR_REVIEW", "BLOCKED", "COMPLETE"}
+TASKS = {f"0.{number}" for number in range(1, 13)}
+GOVERNANCE_DOCS = (
+    "README.md",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "docs/engineering/STANDARDS.md",
+    "docs/project/PROGRESS.md",
+    "docs/project/TASK_TEMPLATE.md",
+    "docs/project/RISKS.md",
+    "docs/business/README.md",
+    "docs/architecture/adr/TEMPLATE.md",
+    "docs/architecture/adr/0001-modular-monolith.md",
+)
+REQUIRED = (*GOVERNANCE_DOCS, ".gitignore", ".gitattributes", ".editorconfig")
+LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\(([^)\s]+)\)")
+
+
+def tracker_errors(content: str) -> list[str]:
+    """Check task IDs, status vocabulary and nonempty task/evidence columns."""
+    errors = []
+    seen = set()
+    for line in content.splitlines():
+        if not re.match(r"^\|\s*0\.", line):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) != 4:
+            errors.append(f"Malformed tracker row: {line}")
+            continue
+        task_id, task, status, evidence = cells
+        if task_id in seen:
+            errors.append(f"Duplicate task: {task_id}")
+        seen.add(task_id)
+        if status not in STATUS:
+            errors.append(f"Invalid status for {task_id}: {status}")
+        if not task or not evidence:
+            errors.append(f"Missing task or evidence/next action for {task_id}")
+    if seen != TASKS:
+        errors.append(f"Task IDs differ: missing={sorted(TASKS-seen)}, extra={sorted(seen-TASKS)}")
+    return errors
+
+
+def link_errors(root: Path, source: Path, content: str) -> list[str]:
+    """Validate relative file references in our governance Markdown files."""
+    errors = []
+    in_fence = False
+    for line in content.splitlines():
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        for match in LINK.finditer(line):
+            dest = match.group(1).split("#", 1)[0]
+            if not dest or "://" in dest or dest.startswith("mailto:"):
+                continue
+            resolved = (source.parent / dest).resolve()
+            if not resolved.is_relative_to(root.resolve()) or not resolved.exists():
+                errors.append(f"{source.name}: broken or external relative path: {dest}")
+    return errors
+
+
+def check(root: Path) -> list[str]:
+    errors = []
+    for rel in REQUIRED:
+        if not (root / rel).is_file():
+            errors.append(f"Missing governance file: {rel}")
+    for rel in GOVERNANCE_DOCS:
+        source = root / rel
+        if source.is_file():
+            errors.extend(link_errors(root, source, source.read_text(encoding="utf-8")))
+    tracker = root / "docs/project/PROGRESS.md"
+    if tracker.is_file():
+        errors.extend(tracker_errors(tracker.read_text(encoding="utf-8")))
+    roadmap = root / "docs/roadmap"
+    numbers = [p.name.split("_", 1)[0] for p in roadmap.glob("*.md")]
+    if sorted(numbers) != [f"{n:02}" for n in range(19)]:
+        errors.append("Expected all nineteen numbered roadmap chapters (00–18)")
+    return errors
+
+
+if __name__ == "__main__":
+    issues = check(ROOT)
+    if issues:
+        print("\n".join(issues), file=sys.stderr)
+        sys.exit(1)
+    print("Governance checks passed: required files, links, tracker and roadmap inventory.")

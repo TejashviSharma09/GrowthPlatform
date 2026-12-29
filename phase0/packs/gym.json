@@ -1,0 +1,1 @@
+{"key":"gym","version":1,"label":"Attended trial","fields":[{"key":"session","label":"Trial session","options":["Strength trial","Group trial"]},{"key":"membership","label":"Membership interest","options":["Monthly","Quarterly"]}],"outcome":"First paid membership","preview":"Simulated reminder: follow up on the completed trial; staff sends manually."}
