@@ -60,7 +60,7 @@ class Settings(BaseSettings):
             if isinstance(value, SecretStr):
                 value = value.get_secret_value()
             if value:
-                raise ValueError(f"{name} is not enabled in Phase 1")
+                raise ValueError(f"{name} is not enabled in the local foundation")
         return self
 
     def db_url(self, *, migration: bool = False) -> URL:
@@ -70,26 +70,17 @@ class Settings(BaseSettings):
                 url = make_url(configured.get_secret_value())
             except (ArgumentError, ValueError):
                 raise ValueError("Invalid local database URL") from None
-        elif self.local_db_password and self.local_db_password.get_secret_value():
-            url = URL.create(
-                "postgresql+psycopg",
-                username="local_admin",
-                password=self.local_db_password.get_secret_value(),
-                host="127.0.0.1",
-                port=55432,
-                database="growth",
-            )
         else:
             raise ValueError("Local database configuration is missing")
         if (
             url.drivername != "postgresql+psycopg"
             or url.host not in {"127.0.0.1", "localhost", "::1"}
             or not url.database
-            or not url.username
+            or url.username != ("growth_migrator" if migration else "growth_app")
             or not url.password
             or url.query
         ):
-            raise ValueError("Expected a local PostgreSQL/Psycopg URL without query options")
+            raise ValueError("Expected a local PostgreSQL URL with the dedicated database identity")
         return url
 
 

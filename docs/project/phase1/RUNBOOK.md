@@ -1,5 +1,9 @@
 # Task 1.6 — Development runbook and CI
 
+> **Phase 2 update:** before using the API or Alembic, follow the
+> [dedicated DB identity setup](../phase2/TRUST_BOUNDARIES.md). The Phase 1
+> local_admin fallback is no longer accepted for runtime or migrations.
+
 ## First checkout
 
 Install Git, OpenSSL, Docker Compose v2, Python 3.12.16, uv 0.13.15,

@@ -1,5 +1,9 @@
 # Task 1.3 — Local database and migrations
 
+> **Phase 2 update:** before using the API or Alembic, follow the
+> [dedicated DB identity setup](../phase2/TRUST_BOUNDARIES.md). The Phase 1
+> local_admin fallback is no longer accepted for runtime or migrations.
+
 Install Docker with Compose v2 and OpenSSL. From the repository root generate
 a disposable local password **once** if .env does not exist:
 

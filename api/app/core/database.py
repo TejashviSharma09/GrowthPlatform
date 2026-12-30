@@ -22,7 +22,7 @@ def build_engine(settings: Settings, *, migration: bool = False) -> Engine:
         settings.db_url(migration=migration),
         connect_args={"connect_timeout": 2, "options": "-c statement_timeout=2000"}
         if not migration
-        else {"connect_timeout": 2},
+        else {"connect_timeout": 2, "options": "-c role=growth_owner"},
         hide_parameters=True,
         **pool_options,
     )

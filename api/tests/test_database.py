@@ -10,7 +10,10 @@ from app.core.settings import Settings
 
 
 def test_local_url_and_secret_redaction():
-    settings = Settings(_env_file=None, local_db_password="fake-password")
+    settings = Settings(
+        _env_file=None,
+        database_url="postgresql+psycopg://growth_app:fake-password@127.0.0.1:55432/growth",
+    )
     url = settings.db_url()
     assert url.drivername == "postgresql+psycopg"
     assert url.host == "127.0.0.1"
@@ -23,8 +26,8 @@ def test_local_url_and_secret_redaction():
     "url",
     [
         "sqlite:///local.db",
-        "postgresql+psycopg://user:fake@remote.example/growth",
-        "postgresql+psycopg://user:fake@127.0.0.1/growth?host=remote.example",
+        "postgresql+psycopg://growth_app:fake@remote.example/growth",
+        "postgresql+psycopg://growth_app:fake@127.0.0.1/growth?host=remote.example",
         "not a url",
     ],
 )
@@ -36,7 +39,7 @@ def test_nonlocal_and_invalid_database_urls_rejected(url):
 
 def test_migration_history_has_one_head():
     script = ScriptDirectory.from_config(Config("alembic.ini"))
-    assert script.get_current_head() == "0001_baseline"
+    assert script.get_current_head() == "0002_trust_boundaries"
 
 
 @pytest.mark.skipif(os.getenv("RUN_DB_TESTS") != "1", reason="requires disposable local PostgreSQL")
@@ -46,7 +49,7 @@ def test_postgres_connection_and_migration():
         with engine.connect() as conn:
             assert conn.execute(text("SELECT 1")).scalar_one() == 1
             assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == (
-                "0001_baseline"
+                "0002_trust_boundaries"
             )
     finally:
         engine.dispose()

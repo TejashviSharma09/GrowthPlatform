@@ -68,14 +68,17 @@ jobs:
           docker compose config --quiet
           docker compose up -d --wait db
           docker compose exec -T db psql -U local_admin -d growth -c 'SELECT 1'
+      - name: Provision Phase 2 least-privilege identities
+        run: python scripts/provision_phase2_db.py
       - name: Database migration and integration checks
         working-directory: api
         run: |
           uv run --no-sync alembic upgrade head
+          uv run --no-sync alembic check
           RUN_DB_TESTS=1 uv run --no-sync pytest
           uv run --no-sync alembic downgrade base
           uv run --no-sync alembic upgrade head
-          RUN_DB_TESTS=1 uv run --no-sync pytest tests/test_database.py
+          RUN_DB_TESTS=1 uv run --no-sync pytest tests/test_database.py tests/test_trust_boundaries.py
       - name: HTTP smoke (healthy and database down)
         run: |
           (cd api && exec .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000) > /tmp/growth-api.log 2>&1 &

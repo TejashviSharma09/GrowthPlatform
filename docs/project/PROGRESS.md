@@ -1,6 +1,6 @@
 # Progress tracker
 
-Current phase: 1 (technical learning only). Reviewed base: 7bb4ef19ae9c05b243b2abb6732c541067ebee7f.
+Current phase: 2 (technical learning only). Reviewed main: 5b9a305b1a237c4035482bad4c31013317fedb6a.
 Commercial Phase 0 is NOT VALIDATED; [entry review](phase1/ENTRY.md).
 The original five Phase 0 sections are expanded below. Work status is separate
 from commercial validation. No customer facts are recorded here.
@@ -62,3 +62,17 @@ do not interpret READY_FOR_REVIEW as commercial completion.
 All seven Phase 1 task deliverables are prepared; see [exit review](phase1/EXIT.md).
 Confirm database, CI and founder acceptance before closing Phase 1. Next technical
 phase is Phase 2 tenant isolation and identity; no live data, accounts or pilot launch.
+
+## Phase 2 — tenant isolation and identity
+
+See [entry](phase2/ENTRY.md). Phase 1 live DB/CI and founder acceptance
+remain separate gates.
+
+| ID | Task | Status | Evidence / next action |
+|---|---|---|---|
+| 2.1 | Trust boundaries and database identities | READY_FOR_REVIEW | [Schema and roles](phase2/TRUST_BOUNDARIES.md); real PostgreSQL evidence pending |
+| 2.2 | Identity and secure sessions | NOT_STARTED | Choose maintained identity solution and session policy |
+| 2.3 | Tenant and branch context/policies | NOT_STARTED | Trusted memberships, grants, object/action authorization |
+| 2.4 | RLS and transaction scope | NOT_STARTED | Forced RLS, narrow grants and pool reuse tests |
+| 2.5 | Privacy, audit and non-SQL isolation | NOT_STARTED | Audit and future storage boundaries; deletion rehearsal |
+| 2.6 | Phase 2 exit | NOT_STARTED | Negative security tests, incident exercise and acceptance |

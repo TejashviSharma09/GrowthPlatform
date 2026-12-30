@@ -5,7 +5,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 STATUS = {"NOT_STARTED", "IN_PROGRESS", "READY_FOR_REVIEW", "BLOCKED", "COMPLETE"}
-TASKS = {f"0.{number}" for number in range(1, 13)} | {f"1.{number}" for number in range(1, 8)}
+TASKS = {f"0.{number}" for number in range(1, 13)} | {f"1.{number}" for number in range(1, 8)} | {f"2.{number}" for number in range(1, 7)}
 GOVERNANCE_DOCS = (
     "README.md",
     "AGENTS.md",
@@ -25,6 +25,8 @@ GOVERNANCE_DOCS = (
     "docs/project/phase1/SETTINGS.md",
     "docs/project/phase1/RUNBOOK.md",
     "docs/project/phase1/EXIT.md",
+    "docs/project/phase2/ENTRY.md",
+    "docs/project/phase2/TRUST_BOUNDARIES.md",
 )
 REQUIRED = (
     *GOVERNANCE_DOCS, ".gitignore", ".gitattributes", ".editorconfig",
