@@ -1,0 +1,104 @@
+name: Phase 1 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase1-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  UV_PYTHON_DOWNLOADS: never
+
+jobs:
+  phase1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: api/.python-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install pinned uv and npm
+        run: |
+          python -m pip install uv==0.13.15
+          npm install --global npm@11.21.3
+          uv --version
+          node --version
+          npm --version
+      - name: Phase 0 regression checks
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r phase0/requirements.txt
+          .venv/bin/python scripts/check_governance.py
+          .venv/bin/python -m unittest discover -s tests -v
+      - name: Frozen API install and checks
+        working-directory: api
+        run: |
+          uv lock --check
+          uv sync --frozen
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+          uv run --no-sync pytest
+          uv run --no-sync alembic upgrade head --sql
+      - name: Frozen web install and checks
+        working-directory: web
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm run build
+      - name: Boot disposable PostgreSQL
+        run: |
+          (umask 077; set -o noclobber; printf 'LOCAL_DB_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env)
+          git check-ignore .env
+          docker compose config --quiet
+          docker compose up -d --wait db
+          docker compose exec -T db psql -U local_admin -d growth -c 'SELECT 1'
+      - name: Database migration and integration checks
+        working-directory: api
+        run: |
+          uv run --no-sync alembic upgrade head
+          RUN_DB_TESTS=1 uv run --no-sync pytest
+          uv run --no-sync alembic downgrade base
+          uv run --no-sync alembic upgrade head
+          RUN_DB_TESTS=1 uv run --no-sync pytest tests/test_database.py
+      - name: HTTP smoke (healthy and database down)
+        run: |
+          (cd api && exec .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000) > /tmp/growth-api.log 2>&1 &
+          api_pid=$!
+          (cd web && exec node_modules/.bin/next start --hostname 127.0.0.1) > /tmp/growth-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          for url in http://127.0.0.1:8000/health/live http://127.0.0.1:3000/; do
+            for attempt in $(seq 1 30); do
+              if curl --connect-timeout 2 --max-time 5 -fsS "$url" >/dev/null 2>&1; then break; fi
+              sleep 1
+            done
+            curl --connect-timeout 2 --max-time 5 -fsS "$url" >/dev/null
+          done
+          python scripts/smoke_phase1.py --db-ready
+          docker compose stop db
+          python scripts/smoke_phase1.py
+          docker compose up -d --wait db
+          python scripts/smoke_phase1.py --db-ready
+      - name: Verify tracked files unchanged
+        run: git diff --exit-code && git diff --check
+      - name: Stop ephemeral CI database
+        if: always()
+        run: |
+          if [ -f .env ]; then docker compose down -v; fi
+          rm -f .env

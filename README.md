@@ -4,9 +4,10 @@ A proposed multi-tenant business growth platform for enquiries, quotes, appointm
 follow-ups and measurable outcomes. Start with one paid, staff-assisted workflow
 in Jaipur; reuse the core across salons, gyms, cafés, restaurants, hotels and travel.
 
-**Current release:** Phase 0 synthetic demonstration; Phase 1 technical setup in progress.
-Commercial validation remains pending.
-No backend, frontend, database, live integrations or deployment exists yet.
+**Current release:** Phase 1 local application foundation, ready for technical review.
+Commercial validation and live database/CI acceptance remain pending.
+Separate API and web apps, local-only DB configuration, and CI workflow exist;
+no business endpoints, tenant isolation, live integrations or deployment yet.
 Do not put real customer data into the repository or demo.
 
 ## Start here
@@ -15,6 +16,12 @@ Do not put real customer data into the repository or demo.
 - [Phase 0 validation](docs/roadmap/03_Phase_0_Validation.md)
 - [Phase 1 entry and task sequence](docs/project/phase1/ENTRY.md)
 - [Phase 1 runtime boundaries](docs/architecture/adr/0002-phase1-runtime-boundaries.md)
+- [Phase 1 bootstrap](docs/project/phase1/BOOTSTRAP.md)
+- [Phase 1 local database](docs/project/phase1/DATABASE.md)
+- [Phase 1 health checks](docs/project/phase1/HEALTH.md)
+- [Phase 1 settings policy](docs/project/phase1/SETTINGS.md)
+- [Phase 1 development runbook](docs/project/phase1/RUNBOOK.md)
+- [Phase 1 exit and Phase 2 handoff](docs/project/phase1/EXIT.md)
 - [Current task tracker](docs/project/PROGRESS.md)
 - [Engineering standards and definition of done](docs/engineering/STANDARDS.md)
 - [Contribution workflow](CONTRIBUTING.md)
@@ -24,7 +31,8 @@ Do not put real customer data into the repository or demo.
 
 ## Local verification (Phase 0)
 
-Prerequisites: Git and Python 3.12 (the checks use only the standard library).
+Prerequisites: Git, Python 3.12, and isolated Phase 0 demo dependencies from
+phase0/requirements.txt (only the governance checker is standard-library-only).
 From the repository root:
 
 ```sh
@@ -33,8 +41,9 @@ python3 -m unittest discover -s tests -v
 git diff --check
 ```
 
-These checks validate documentation and tracker structure, not application security.
-Application setup, dependencies and CI will be introduced in Phase 1.
+These checks validate documentation and the disposable demo, not application security.
+For Phase 1 app setup, frozen installs, migrations and tests, use the
+[development runbook](docs/project/phase1/RUNBOOK.md).
 
 ## Scope and architecture
 

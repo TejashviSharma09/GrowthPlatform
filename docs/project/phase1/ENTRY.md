@@ -27,7 +27,8 @@ The demo suite emitted a Starlette TestClient/HTTPX deprecation warning;
 track it during the separately locked application setup. The tests were run
 using existing installed dependencies, not a fresh isolated installation.
 Manual browser/owner acceptance, CI and production checks were not performed.
-No production app, PostgreSQL, locked app dependencies or CI currently exists.
+At the reviewed Phase 0 commit, no production app, PostgreSQL setup, locked
+app dependencies or CI existed.
 
 ## Go/no-go
 

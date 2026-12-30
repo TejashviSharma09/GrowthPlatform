@@ -19,8 +19,21 @@ GOVERNANCE_DOCS = (
     "docs/architecture/adr/0001-modular-monolith.md",
     "docs/architecture/adr/0002-phase1-runtime-boundaries.md",
     "docs/project/phase1/ENTRY.md",
+    "docs/project/phase1/BOOTSTRAP.md",
+    "docs/project/phase1/DATABASE.md",
+    "docs/project/phase1/HEALTH.md",
+    "docs/project/phase1/SETTINGS.md",
+    "docs/project/phase1/RUNBOOK.md",
+    "docs/project/phase1/EXIT.md",
 )
-REQUIRED = (*GOVERNANCE_DOCS, ".gitignore", ".gitattributes", ".editorconfig")
+REQUIRED = (
+    *GOVERNANCE_DOCS, ".gitignore", ".gitattributes", ".editorconfig",
+    ".env.example", ".node-version", "compose.yaml", "api/.python-version",
+    "api/pyproject.toml", "api/uv.lock", "api/alembic.ini",
+    "api/migrations/versions/0001_baseline.py", "api/app/main.py",
+    "web/package.json", "web/package-lock.json", "web/src/app/page.tsx",
+    ".github/workflows/phase1-ci.yml", "scripts/smoke_phase1.py",
+)
 LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\(([^)\s]+)\)")
 
 

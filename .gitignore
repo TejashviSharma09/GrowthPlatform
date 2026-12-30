@@ -23,3 +23,9 @@ coverage/
 # Local tools and logs
 *.log
 .DS_Store
+
+# Generated Next.js and TypeScript files
+next-env.d.ts
+*.tsbuildinfo
+*.pem
+backups/

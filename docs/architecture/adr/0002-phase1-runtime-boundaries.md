@@ -1,6 +1,6 @@
 # ADR 0002 — Phase 1 runtime and module boundaries
 
-- Status: Proposed for founder review; no application runtime implemented yet
+- Status: Implementation direction; founder acceptance pending
 - Date: 2026-12-29
 - Task: 1.1
 - Extends [ADR 0001](0001-modular-monolith.md)
@@ -10,7 +10,8 @@
 
 Keep the existing repository and its Phase 0 demo intact. Build a separate
 production-design application with two deployables in this monorepo. The
-following is a target layout, not a claim that these directories exist:
+following is the target layout; future module and integration directories
+will be created only when needed:
 
 ```text
 api/                      Python 3.12, uv project + uv.lock

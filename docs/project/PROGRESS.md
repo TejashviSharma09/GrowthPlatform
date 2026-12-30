@@ -52,11 +52,13 @@ do not interpret READY_FOR_REVIEW as commercial completion.
 | ID | Task | Status | Evidence / next action |
 |---|---|---|---|
 | 1.1 | Architecture and Phase 1 entry | READY_FOR_REVIEW | Entry review and ADR 0002; founder acceptance pending |
-| 1.2 | Application bootstrap and locked toolchains | NOT_STARTED | Generate clean API and web skeletons; verify frozen installs |
-| 1.3 | Local PostgreSQL and migration baseline | NOT_STARTED | Compose, settings, ORM session and migrations |
-| 1.4 | Health and end-to-end local smoke checks | NOT_STARTED | Liveness, database readiness and UI API route |
-| 1.5 | Optional configuration and safe defaults | NOT_STARTED | Disabled/fake behavior and settings validation |
-| 1.6 | CI, runbook and reproducibility | NOT_STARTED | Automated frozen builds/checks and manual branch rules |
-| 1.7 | Phase 1 exit review | NOT_STARTED | Evidence matrix and Phase 2 handoff |
+| 1.2 | Application bootstrap and locked toolchains | READY_FOR_REVIEW | API and web skeletons, locks and bootstrap guide; founder verification pending |
+| 1.3 | Local PostgreSQL and migration baseline | READY_FOR_REVIEW | Compose, settings, ORM session, migration and tests; live DB verification pending |
+| 1.4 | Health and end-to-end local smoke checks | READY_FOR_REVIEW | API health contracts, narrow UI proxy, smoke script and tests; founder verification pending |
+| 1.5 | Optional configuration and safe defaults | READY_FOR_REVIEW | Disabled and fake policy, zero budgets, startup validation and negative tests |
+| 1.6 | CI, runbook and reproducibility | READY_FOR_REVIEW | CI workflow, frozen installs and recovery runbook; GitHub execution and rules pending |
+| 1.7 | Phase 1 exit review | READY_FOR_REVIEW | Evidence and Phase 2 entry gates; DB/CI execution and founder acceptance pending |
 
-Next technical task after review of 1.1: 1.2. No live data, accounts or pilot launch.
+All seven Phase 1 task deliverables are prepared; see [exit review](phase1/EXIT.md).
+Confirm database, CI and founder acceptance before closing Phase 1. Next technical
+phase is Phase 2 tenant isolation and identity; no live data, accounts or pilot launch.

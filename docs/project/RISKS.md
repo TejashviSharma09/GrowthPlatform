@@ -17,3 +17,5 @@ reference, owner and outcome. H/M/L are qualitative estimates, not measured prob
 | R10 | Pilot outcome cannot be attributed to workflow | M | Founder | Comparable baseline and cohort, verified results, disclose uncertainty |
 | R11 | Main branch lacks protection | M | Founder | Configure appropriate rules after CI is established; review every patch |
 | R12 | Roadmap detail mistaken for completed work | M | Founder | Evidence-based tracker and separate technical/commercial release gates |
+| R13 | Local bootstrap database identity incorrectly reused for live data | H | Engineering | Replace with separate restricted runtime and migration identities in Phase 2; do not expose this DB |
+| R14 | ESLint 9 plugin compatibility and deprecation | M | Engineering | Review peer compatibility and upgrade to a maintained major before live release; no forced peer resolution |
