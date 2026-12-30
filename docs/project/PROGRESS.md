@@ -1,6 +1,7 @@
 # Progress tracker
 
-Current phase: 0. Reviewed base: 4a1b6051fe502f6736d07aac4dfa82ab0089c900.
+Current phase: 1 (technical learning only). Reviewed base: 7bb4ef19ae9c05b243b2abb6732c541067ebee7f.
+Commercial Phase 0 is NOT VALIDATED; [entry review](phase1/ENTRY.md).
 The original five Phase 0 sections are expanded below. Work status is separate
 from commercial validation. No customer facts are recorded here.
 
@@ -42,4 +43,20 @@ a repeated problem, one tested synthetic demo and one paid scoped pilot.
 Record baseline, authorized access, accountable operator, cap, date and metric.
 If technical Phase 1 learning begins early, commercial Phase 0 remains incomplete.
 No live launch until appropriate security, deployment and business gates pass.
-Next task after 0.1 acceptance: 0.2.
+The Phase 0 deliverables were integrated on main and the 23-test baseline
+passed on 2026-12-29. Founder acceptance and real-world evidence remain pending;
+do not interpret READY_FOR_REVIEW as commercial completion.
+
+## Phase 1 — local application setup
+
+| ID | Task | Status | Evidence / next action |
+|---|---|---|---|
+| 1.1 | Architecture and Phase 1 entry | READY_FOR_REVIEW | Entry review and ADR 0002; founder acceptance pending |
+| 1.2 | Application bootstrap and locked toolchains | NOT_STARTED | Generate clean API and web skeletons; verify frozen installs |
+| 1.3 | Local PostgreSQL and migration baseline | NOT_STARTED | Compose, settings, ORM session and migrations |
+| 1.4 | Health and end-to-end local smoke checks | NOT_STARTED | Liveness, database readiness and UI API route |
+| 1.5 | Optional configuration and safe defaults | NOT_STARTED | Disabled/fake behavior and settings validation |
+| 1.6 | CI, runbook and reproducibility | NOT_STARTED | Automated frozen builds/checks and manual branch rules |
+| 1.7 | Phase 1 exit review | NOT_STARTED | Evidence matrix and Phase 2 handoff |
+
+Next technical task after review of 1.1: 1.2. No live data, accounts or pilot launch.

@@ -1,4 +1,4 @@
-"""Phase 0 structural tests and negative cases for the governance checker."""
+"""Project structural tests and negative cases for the governance checker."""
 from pathlib import Path
 import tempfile
 import unittest
@@ -28,6 +28,18 @@ class GovernanceTests(unittest.TestCase):
         row = next(line for line in tracker.splitlines() if line.startswith("| 0.2 |"))
         self.assertTrue(any("Duplicate" in e for e in tracker_errors(tracker + "\n" + row)))
         self.assertTrue(any("missing=" in e for e in tracker_errors(tracker.replace(row, ""))))
+
+    def test_phase1_task_rows_are_checked(self):
+        tracker = (ROOT / "docs/project/PROGRESS.md").read_text(encoding="utf-8")
+        row = next(line for line in tracker.splitlines() if line.startswith("| 1.1 |"))
+        self.assertTrue(any("missing=" in e for e in tracker_errors(tracker.replace(row, ""))))
+        self.assertTrue(any("Duplicate task: 1.1" in e for e in tracker_errors(tracker + "\n" + row)))
+        self.assertTrue(any("Invalid status for 1.1" in e for e in tracker_errors(
+            tracker.replace(row, row.replace("READY_FOR_REVIEW", "MAGIC"), 1)
+        )))
+        self.assertTrue(any("extra=" in e for e in tracker_errors(
+            tracker + "\n| 1.99 | Unknown | NOT_STARTED | None |"
+        )))
 
     def test_tracker_rejects_empty_evidence(self):
         self.assertTrue(any("Missing task or evidence" in e for e in tracker_errors(

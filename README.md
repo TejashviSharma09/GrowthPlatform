@@ -4,7 +4,8 @@ A proposed multi-tenant business growth platform for enquiries, quotes, appointm
 follow-ups and measurable outcomes. Start with one paid, staff-assisted workflow
 in Jaipur; reuse the core across salons, gyms, cafés, restaurants, hotels and travel.
 
-**Current release:** Phase 0 — discovery and synthetic demonstration only.
+**Current release:** Phase 0 synthetic demonstration; Phase 1 technical setup in progress.
+Commercial validation remains pending.
 No backend, frontend, database, live integrations or deployment exists yet.
 Do not put real customer data into the repository or demo.
 
@@ -12,6 +13,8 @@ Do not put real customer data into the repository or demo.
 
 - [Master playbook](docs/roadmap/00_Start_Here.md)
 - [Phase 0 validation](docs/roadmap/03_Phase_0_Validation.md)
+- [Phase 1 entry and task sequence](docs/project/phase1/ENTRY.md)
+- [Phase 1 runtime boundaries](docs/architecture/adr/0002-phase1-runtime-boundaries.md)
 - [Current task tracker](docs/project/PROGRESS.md)
 - [Engineering standards and definition of done](docs/engineering/STANDARDS.md)
 - [Contribution workflow](CONTRIBUTING.md)

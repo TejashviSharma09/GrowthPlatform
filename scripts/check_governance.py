@@ -1,11 +1,11 @@
-"""Structural checks for Phase 0 documentation; no third-party dependencies."""
+"""Structural checks for project documentation; no third-party dependencies."""
 from pathlib import Path
 import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 STATUS = {"NOT_STARTED", "IN_PROGRESS", "READY_FOR_REVIEW", "BLOCKED", "COMPLETE"}
-TASKS = {f"0.{number}" for number in range(1, 13)}
+TASKS = {f"0.{number}" for number in range(1, 13)} | {f"1.{number}" for number in range(1, 8)}
 GOVERNANCE_DOCS = (
     "README.md",
     "AGENTS.md",
@@ -17,6 +17,8 @@ GOVERNANCE_DOCS = (
     "docs/business/README.md",
     "docs/architecture/adr/TEMPLATE.md",
     "docs/architecture/adr/0001-modular-monolith.md",
+    "docs/architecture/adr/0002-phase1-runtime-boundaries.md",
+    "docs/project/phase1/ENTRY.md",
 )
 REQUIRED = (*GOVERNANCE_DOCS, ".gitignore", ".gitattributes", ".editorconfig")
 LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\(([^)\s]+)\)")
@@ -27,7 +29,7 @@ def tracker_errors(content: str) -> list[str]:
     errors = []
     seen = set()
     for line in content.splitlines():
-        if not re.match(r"^\|\s*0\.", line):
+        if not re.match(r"^\|\s*\d+\.", line):
             continue
         cells = [cell.strip() for cell in line.strip("|").split("|")]
         if len(cells) != 4:
