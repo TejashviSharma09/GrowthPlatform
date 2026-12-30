@@ -2,7 +2,7 @@ from alembic import context
 
 from app.core.database import Base, build_engine
 from app.core.settings import get_settings
-from app.modules.identity import models  # noqa: F401 - register persistence metadata
+from app.modules.identity import auth_models, models  # noqa: F401 - register persistence metadata
 
 target_metadata = Base.metadata
 

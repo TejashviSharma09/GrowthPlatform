@@ -2,13 +2,17 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.core.database import get_engine
 from app.core.settings import get_settings
+from app.modules.identity.auth import router as auth_router
+from app.modules.identity.scope import router as scope_router
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +29,37 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             get_engine.cache_clear()
 
 
-app = FastAPI(title="GrowthPlatform API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title="GrowthPlatform API", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None
+)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+    )
+    return response
+
+
+app.include_router(auth_router)
+app.include_router(scope_router)
+
+
+@app.exception_handler(SQLAlchemyError)
+async def database_error(_request: Request, _exc: SQLAlchemyError):
+    logger.warning("database_operation_failed")
+    return JSONResponse({"detail": "Database unavailable"}, status_code=503)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_request: Request, _exc: RequestValidationError):
+    return JSONResponse({"detail": "Invalid request"}, status_code=422)
 
 
 @app.get("/health/live")

@@ -9,7 +9,9 @@ from app.main import app
 
 def request(path: str):
     async def send():
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://testserver"
+        ) as client:
             return await client.get(path)
 
     return asyncio.run(send())

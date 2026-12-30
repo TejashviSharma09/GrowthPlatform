@@ -1,6 +1,7 @@
 from collections.abc import Iterator
 from functools import lru_cache
 
+from fastapi import HTTPException
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session
 from sqlalchemy.pool import NullPool
@@ -35,5 +36,9 @@ def get_engine() -> Engine:
 
 def get_session() -> Iterator[Session]:
     # Use cases own commit and rollback boundaries; closing rolls back pending work.
-    with Session(get_engine(), expire_on_commit=False) as session:
+    try:
+        engine = get_engine()
+    except ValueError:
+        raise HTTPException(503, "Database unavailable") from None
+    with Session(engine, expire_on_commit=False) as session:
         yield session

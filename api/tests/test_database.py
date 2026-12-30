@@ -39,7 +39,7 @@ def test_nonlocal_and_invalid_database_urls_rejected(url):
 
 def test_migration_history_has_one_head():
     script = ScriptDirectory.from_config(Config("alembic.ini"))
-    assert script.get_current_head() == "0002_trust_boundaries"
+    assert script.get_current_head() == "0006_audit_append"
 
 
 @pytest.mark.skipif(os.getenv("RUN_DB_TESTS") != "1", reason="requires disposable local PostgreSQL")
@@ -49,7 +49,7 @@ def test_postgres_connection_and_migration():
         with engine.connect() as conn:
             assert conn.execute(text("SELECT 1")).scalar_one() == 1
             assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == (
-                "0002_trust_boundaries"
+                "0006_audit_append"
             )
     finally:
         engine.dispose()

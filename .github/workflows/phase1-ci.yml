@@ -78,7 +78,8 @@ jobs:
           RUN_DB_TESTS=1 uv run --no-sync pytest
           uv run --no-sync alembic downgrade base
           uv run --no-sync alembic upgrade head
-          RUN_DB_TESTS=1 uv run --no-sync pytest tests/test_database.py tests/test_trust_boundaries.py
+          uv run --no-sync alembic check
+          RUN_DB_TESTS=1 uv run --no-sync pytest
       - name: HTTP smoke (healthy and database down)
         run: |
           (cd api && exec .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000) > /tmp/growth-api.log 2>&1 &

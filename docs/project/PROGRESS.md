@@ -1,6 +1,6 @@
 # Progress tracker
 
-Current phase: 2 (technical learning only). Reviewed main: 5b9a305b1a237c4035482bad4c31013317fedb6a.
+Current phase: 2 (technical learning only). Reviewed main: 4dba9667651f40225e8be887c53913403717d426.
 Commercial Phase 0 is NOT VALIDATED; [entry review](phase1/ENTRY.md).
 The original five Phase 0 sections are expanded below. Work status is separate
 from commercial validation. No customer facts are recorded here.
@@ -71,8 +71,8 @@ remain separate gates.
 | ID | Task | Status | Evidence / next action |
 |---|---|---|---|
 | 2.1 | Trust boundaries and database identities | READY_FOR_REVIEW | [Schema and roles](phase2/TRUST_BOUNDARIES.md); real PostgreSQL evidence pending |
-| 2.2 | Identity and secure sessions | NOT_STARTED | Choose maintained identity solution and session policy |
-| 2.3 | Tenant and branch context/policies | NOT_STARTED | Trusted memberships, grants, object/action authorization |
-| 2.4 | RLS and transaction scope | NOT_STARTED | Forced RLS, narrow grants and pool reuse tests |
-| 2.5 | Privacy, audit and non-SQL isolation | NOT_STARTED | Audit and future storage boundaries; deletion rehearsal |
-| 2.6 | Phase 2 exit | NOT_STARTED | Negative security tests, incident exercise and acceptance |
+| 2.2 | Identity and secure sessions | READY_FOR_REVIEW | [Local adapter](phase2/IDENTITY.md); live IdP review and DB verification pending |
+| 2.3 | Tenant and branch context/policies | READY_FOR_REVIEW | [Scope](phase2/SCOPE.md); DB authorization verification pending |
+| 2.4 | RLS and transaction scope | READY_FOR_REVIEW | [RLS](phase2/RLS.md); restricted-role integration verification pending |
+| 2.5 | Privacy, audit and non-SQL isolation | READY_FOR_REVIEW | [Boundaries](phase2/PRIVACY.md); live adapters and operational rehearsal pending |
+| 2.6 | Phase 2 exit | READY_FOR_REVIEW | [Exit gates](phase2/EXIT.md); real DB/CI, operational exercises and owner acceptance pending |

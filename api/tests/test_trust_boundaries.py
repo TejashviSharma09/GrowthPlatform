@@ -56,6 +56,10 @@ def test_schema_registered_and_has_composite_grants():
         "service_accounts",
         "channel_connections",
         "audit_events",
+        "auth_credentials",
+        "auth_sessions",
+        "auth_recovery_tokens",
+        "auth_rate_buckets",
     }
     assert {tuple(fk.column_keys) for fk in branch_grants.foreign_key_constraints} == {
         ("tenant_id", "membership_id"),
@@ -75,7 +79,12 @@ def test_restricted_runtime_cannot_read_or_write_identity_or_assume_owner():
                     "FROM pg_roles WHERE rolname = current_user"
                 )
             ).scalar_one()
-            for table in sorted(metadata.tables):
+            for table in (
+                "memberships",
+                "branch_grants",
+                "service_accounts",
+                "channel_connections",
+            ):
                 assert conn.execute(
                     text(
                         "SELECT NOT has_table_privilege(current_user, :name, "
@@ -84,7 +93,7 @@ def test_restricted_runtime_cannot_read_or_write_identity_or_assume_owner():
                     {"name": table},
                 ).scalar_one()
             for command in (
-                "SELECT * FROM tenants",
+                "SELECT * FROM memberships",
                 "SET ROLE growth_owner",
                 "CREATE TABLE prohibited_test (id int)",
             ):

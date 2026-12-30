@@ -18,6 +18,6 @@ no industry pack selected, no real data or pilot launch authorized.
 | 2.6 | Security exit | Negative regression suite, incident/restore exercise, documented founder acceptance |
 
 Follow the original [roadmap](../../roadmap/05_Phase_2_Tenancy_and_Security.md).
-No business routes or live provider integration in this phase. Task 2.1
-does not authenticate people or authorize requests; runtime has no business-table
-access until later tasks. Do not use migration credentials for ordinary requests.
+No business routes or live provider integration in this phase. Tasks 2.2–2.5
+add synthetic identity, authorization, forced RLS and protected audit. Do not use
+migration credentials for ordinary requests. See [exit gates](EXIT.md) after Task 2.6.

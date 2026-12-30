@@ -7,7 +7,9 @@ from app.main import app
 
 def test_liveness():
     async def request():
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://testserver"
+        ) as client:
             return await client.get("/health/live")
 
     response = asyncio.run(request())

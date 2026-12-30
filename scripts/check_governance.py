@@ -27,6 +27,11 @@ GOVERNANCE_DOCS = (
     "docs/project/phase1/EXIT.md",
     "docs/project/phase2/ENTRY.md",
     "docs/project/phase2/TRUST_BOUNDARIES.md",
+    "docs/project/phase2/IDENTITY.md",
+    "docs/project/phase2/SCOPE.md",
+    "docs/project/phase2/RLS.md",
+    "docs/project/phase2/PRIVACY.md",
+    "docs/project/phase2/EXIT.md",
 )
 REQUIRED = (
     *GOVERNANCE_DOCS, ".gitignore", ".gitattributes", ".editorconfig",
