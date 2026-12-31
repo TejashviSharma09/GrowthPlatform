@@ -7,6 +7,8 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.core.database import build_engine
 from app.core.settings import Settings
+from app.modules.catalogue import models as catalogue_models  # noqa: F401
+from app.modules.identity import auth_models  # noqa: F401
 from app.modules.identity.models import (
     audit_events,
     branch_grants,
@@ -60,6 +62,13 @@ def test_schema_registered_and_has_composite_grants():
         "auth_sessions",
         "auth_recovery_tokens",
         "auth_rate_buckets",
+        "offer",
+        "offer_revision",
+        "variant",
+        "modifier",
+        "media_asset",
+        "form_revision",
+        "branch_offer",
     }
     assert {tuple(fk.column_keys) for fk in branch_grants.foreign_key_constraints} == {
         ("tenant_id", "membership_id"),
