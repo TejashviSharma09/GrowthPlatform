@@ -5,6 +5,7 @@ from app.core.settings import get_settings
 from app.modules.catalogue import models as catalogue_models  # noqa: F401 - register metadata
 from app.modules.crm import models as crm_models  # noqa: F401 - register metadata
 from app.modules.identity import auth_models, models  # noqa: F401 - register persistence metadata
+from app.modules.quotes import models as quote_models  # noqa: F401 - register metadata
 
 target_metadata = Base.metadata
 

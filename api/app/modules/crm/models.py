@@ -68,6 +68,9 @@ customer_request = branch_record(
         name="fk_request_form_revision",
     ),
     UniqueConstraint("tenant_id", "branch_id", "idempotency_hash", name="uq_request_retry"),
+    UniqueConstraint(
+        "tenant_id", "branch_id", "id", "offer_revision_id", name="uq_request_quote_revision"
+    ),
     CheckConstraint("source IN ('web', 'csv')", name="ck_request_source"),
     CheckConstraint(
         "duration_minutes > 0 AND (price_minor IS NULL OR price_minor >= 0)",

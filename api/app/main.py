@@ -16,6 +16,7 @@ from app.modules.crm.followup import router as followup_router
 from app.modules.crm.routes import router as crm_router
 from app.modules.identity.auth import router as auth_router
 from app.modules.identity.scope import router as scope_router
+from app.modules.quotes.routes import router as quote_router
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +56,7 @@ app.include_router(scope_router)
 app.include_router(catalogue_router)
 app.include_router(followup_router)
 app.include_router(crm_router)
+app.include_router(quote_router)
 
 
 @app.exception_handler(SQLAlchemyError)

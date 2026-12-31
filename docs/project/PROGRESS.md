@@ -1,6 +1,6 @@
 # Progress tracker
 
-Current phase: 3 (technical learning only). Reviewed main: 85be0bbde07ce9f66c0bb32c370d54a7fb0f7dac.
+Current phase: 4 (technical learning only). Reviewed main: ca97d7655a598e94f8f3697f905afe0ea3aa0b2c.
 Commercial Phase 0 is NOT VALIDATED; [entry review](phase1/ENTRY.md).
 The original five Phase 0 sections are expanded below. Work status is separate
 from commercial validation. No customer facts are recorded here.
@@ -90,3 +90,16 @@ incident/restore rehearsals and live-release evidence remain pending.
 | 3.2 | Mobile customer journey | READY_FOR_REVIEW | [Journey](phase3/JOURNEY.md); browser acceptance pending |
 | 3.3 | Public API and CRM contracts | READY_FOR_REVIEW | [CRM](phase3/CRM.md); DB and browser acceptance pending |
 | 3.4 | Reliable follow-up and exit | READY_FOR_REVIEW | [Follow-up and exit](phase3/FOLLOWUP.md); DB/CI and browser acceptance pending |
+
+Phase 3.4 main CI [passed](https://github.com/TejashviSharma09/GrowthPlatform/actions/runs/52960519022).
+Founder and browser acceptance remain open; Phase 4 is synthetic learning only.
+
+## Phase 4 — quotes, bookings, capacity and payments
+
+| ID | Task | Status | Evidence / next action |
+|---|---|---|---|
+| 4.1 | Version the quote | READY_FOR_REVIEW | [Quote workflow](phase4/QUOTES.md); integration and founder acceptance pending |
+| 4.2 | Separate lifecycle states | NOT_STARTED | Reservation, payment attempt and refund lifecycle |
+| 4.3 | Prevent double booking | NOT_STARTED | Exclusive resource and shared capacity integrity |
+| 4.4 | Hosted checkout | NOT_STARTED | Only after sale and approval; fake adapters first |
+| 4.5 | Acceptance suite | NOT_STARTED | Failure, concurrency and reconciliation evidence |
