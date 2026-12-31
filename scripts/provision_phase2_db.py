@@ -26,6 +26,7 @@ def main() -> None:
     # Only generated hexadecimal tokens are interpolated. No secrets in argv or output.
     sql = f"""
 BEGIN;
+CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
 CREATE ROLE growth_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
 CREATE ROLE growth_migrator LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS
     PASSWORD '{migrator_password}';

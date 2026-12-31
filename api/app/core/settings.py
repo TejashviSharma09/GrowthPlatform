@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     meta_app_secret: SecretStr | None = None
     whatsapp_verify_token: SecretStr | None = None
     razorpay_webhook_secret: SecretStr | None = None
+    checkout_mode: Literal["disabled", "fake"] = "disabled"
+    fake_checkout_secret: SecretStr | None = None
 
     local_db_password: SecretStr | None = None
     database_url: SecretStr | None = None
@@ -70,6 +72,12 @@ class Settings(BaseSettings):
                 value = value.get_secret_value()
             if value:
                 raise ValueError(f"{name} is not enabled in the local foundation")
+        if self.checkout_mode == "fake":
+            secret = self.fake_checkout_secret
+            if secret is None or len(secret.get_secret_value()) < 32:
+                raise ValueError("Fake checkout requires an explicit local signing secret")
+        elif self.fake_checkout_secret is not None:
+            raise ValueError("Fake checkout secret requires fake checkout mode")
         return self
 
     def db_url(self, *, migration: bool = False) -> URL:

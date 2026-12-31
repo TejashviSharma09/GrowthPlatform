@@ -99,7 +99,7 @@ Founder and browser acceptance remain open; Phase 4 is synthetic learning only.
 | ID | Task | Status | Evidence / next action |
 |---|---|---|---|
 | 4.1 | Version the quote | READY_FOR_REVIEW | [Quote workflow](phase4/QUOTES.md); integration and founder acceptance pending |
-| 4.2 | Separate lifecycle states | NOT_STARTED | Reservation, payment attempt and refund lifecycle |
-| 4.3 | Prevent double booking | NOT_STARTED | Exclusive resource and shared capacity integrity |
-| 4.4 | Hosted checkout | NOT_STARTED | Only after sale and approval; fake adapters first |
-| 4.5 | Acceptance suite | NOT_STARTED | Failure, concurrency and reconciliation evidence |
+| 4.2 | Separate lifecycle states | READY_FOR_REVIEW | [Bookings](phase4/BOOKINGS.md); integration pending |
+| 4.3 | Prevent double booking | READY_FOR_REVIEW | [Capacity](phase4/CAPACITY.md); PostgreSQL concurrency pending |
+| 4.4 | Hosted checkout | READY_FOR_REVIEW | [Fake checkout](phase4/PAYMENTS.md); live-provider gate remains blocked |
+| 4.5 | Acceptance suite | READY_FOR_REVIEW | [Exit checks](phase4/EXIT.md); DB and founder evidence pending |
