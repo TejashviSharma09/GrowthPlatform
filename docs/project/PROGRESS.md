@@ -89,4 +89,4 @@ incident/restore rehearsals and live-release evidence remain pending.
 | 3.1 | Publish configurable catalogue | READY_FOR_REVIEW | [Catalogue](phase3/CATALOGUE.md); new DB/CI and founder acceptance pending |
 | 3.2 | Mobile customer journey | READY_FOR_REVIEW | [Journey](phase3/JOURNEY.md); browser acceptance pending |
 | 3.3 | Public API and CRM contracts | READY_FOR_REVIEW | [CRM](phase3/CRM.md); DB and browser acceptance pending |
-| 3.4 | Reliable follow-up and exit | NOT_STARTED | Atomic lead/outbox, queue, imports and exit tests |
+| 3.4 | Reliable follow-up and exit | READY_FOR_REVIEW | [Follow-up and exit](phase3/FOLLOWUP.md); DB/CI and browser acceptance pending |

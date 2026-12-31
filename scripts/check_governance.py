@@ -33,6 +33,9 @@ GOVERNANCE_DOCS = (
     "docs/project/phase2/PRIVACY.md",
     "docs/project/phase2/EXIT.md",
     "docs/project/phase3/CATALOGUE.md",
+    "docs/project/phase3/JOURNEY.md",
+    "docs/project/phase3/CRM.md",
+    "docs/project/phase3/FOLLOWUP.md",
 )
 REQUIRED = (
     *GOVERNANCE_DOCS, ".gitignore", ".gitattributes", ".editorconfig",

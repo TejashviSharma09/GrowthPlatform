@@ -8,6 +8,7 @@ from fastapi import APIRouter, Header, HTTPException, Query, Request
 from pydantic import Field
 from sqlalchemy import and_, delete, func, insert, select, text, update
 
+from app.modules.crm.hours import contact_label
 from app.modules.crm.models import customer_request, lead, lead_activity
 from app.modules.crm.service import (
     Estimate,
@@ -45,7 +46,7 @@ def public_offers(site: str, db: Db):
             "title": config.title,
             "branch": site,
             "pack": config.pack,
-            "next_contact": "Demo contact hours: 10 AM–7 PM IST",
+            "next_contact": contact_label(datetime.now(UTC)),
             "offers": catalogue_projection(db, scope, datetime.now(UTC)),
         }
 

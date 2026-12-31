@@ -146,3 +146,11 @@ crm_outbox = branch_record(
     lead_fk("fk_outbox_lead"),
     UniqueConstraint("lead_id", "event_type", name="uq_outbox_event"),
 )
+
+crm_import_batch = branch_record(
+    "crm_import_batch",
+    Column("batch_key", Uuid, nullable=False),
+    Column("payload_hash", String(64), nullable=False),
+    Column("receipt", JSONB, nullable=False),
+    UniqueConstraint("tenant_id", "branch_id", "batch_key", name="uq_crm_import_batch_key"),
+)

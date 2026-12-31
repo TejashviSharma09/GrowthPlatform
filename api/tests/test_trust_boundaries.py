@@ -75,6 +75,7 @@ def test_schema_registered_and_has_composite_grants():
         "lead",
         "lead_activity",
         "crm_outbox",
+        "crm_import_batch",
     }
     assert {tuple(fk.column_keys) for fk in branch_grants.foreign_key_constraints} == {
         ("tenant_id", "membership_id"),

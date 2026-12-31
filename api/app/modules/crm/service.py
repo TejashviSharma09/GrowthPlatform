@@ -3,7 +3,7 @@
 import hashlib
 import json
 import re
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from typing import Literal
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
@@ -21,6 +21,7 @@ from app.modules.catalogue.models import (
     variant,
 )
 from app.modules.catalogue.service import list_offers, visible_at
+from app.modules.crm.hours import business_due
 from app.modules.crm.models import (
     crm_outbox,
     customer_request,
@@ -191,7 +192,7 @@ def payload_digest(payload: RequestBody, source: str):
 
 
 def due_time(now: datetime) -> datetime:
-    return now + timedelta(hours=1)
+    return business_due(now)
 
 
 def create_request(

@@ -9,7 +9,7 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ path: st
   const tenant = req.nextUrl.searchParams.get("tenant") ?? "";
   const branch = req.nextUrl.searchParams.get("branch") ?? "";
   if (!uuid.test(tenant) || !uuid.test(branch)) return new NextResponse(null, { status: 422 });
-  const allowed = (req.method === "GET" && ["leads", "reports/lead-funnel"].includes(joined))
+  const allowed = (req.method === "POST" && ["leads/handover", "outbox/ack", "imports"].includes(joined)) || (req.method === "GET" && ["leads", "reports/lead-funnel"].includes(joined))
     || (path[0] === "leads" && uuid.test(path[1] ?? "") && (
       (req.method === "PATCH" && path.length === 2) || (req.method === "POST" && path.length === 3 && path[2] === "activities")
     ));
