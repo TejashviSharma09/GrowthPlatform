@@ -2,13 +2,21 @@ from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from uuid import UUID
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import BaseModel, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+class DemoSite(BaseModel):
+    tenant_id: UUID
+    branch_id: UUID
+    title: str = Field(min_length=1, max_length=100)
+    pack: Literal["salon", "gym"]
 
 
 class Settings(BaseSettings):
@@ -25,6 +33,7 @@ class Settings(BaseSettings):
     public_origin: Literal["http://127.0.0.1:3000", "http://localhost:3000"] = (
         "http://127.0.0.1:3000"
     )
+    demo_sites: dict[str, DemoSite] = Field(default_factory=dict)
     outbound_mode: Literal["disabled", "fake"] = "disabled"
     max_daily_sends: int = Field(default=0, ge=0, le=0)
     ai_provider: Literal["disabled", "fake"] = "disabled"

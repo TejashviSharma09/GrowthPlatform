@@ -108,6 +108,7 @@ form_revision = revision_child(
     Column("fields", JSONB, nullable=False),
     CheckConstraint("version > 0 AND jsonb_typeof(fields) = 'array'", name="ck_form_fields"),
     UniqueConstraint("tenant_id", "revision_id", "version", name="uq_form_revision_version"),
+    UniqueConstraint("tenant_id", "offer_id", "revision_id", "id", name="uq_form_exact_revision"),
 )
 branch_offer = Table(
     "branch_offer",

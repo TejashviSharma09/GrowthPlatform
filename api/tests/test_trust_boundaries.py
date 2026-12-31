@@ -8,6 +8,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from app.core.database import build_engine
 from app.core.settings import Settings
 from app.modules.catalogue import models as catalogue_models  # noqa: F401
+from app.modules.crm import models as crm_models  # noqa: F401
 from app.modules.identity import auth_models  # noqa: F401
 from app.modules.identity.models import (
     audit_events,
@@ -69,6 +70,11 @@ def test_schema_registered_and_has_composite_grants():
         "media_asset",
         "form_revision",
         "branch_offer",
+        "customer_request",
+        "marketing_consent",
+        "lead",
+        "lead_activity",
+        "crm_outbox",
     }
     assert {tuple(fk.column_keys) for fk in branch_grants.foreign_key_constraints} == {
         ("tenant_id", "membership_id"),

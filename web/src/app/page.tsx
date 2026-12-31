@@ -23,7 +23,7 @@ export default function Home() {
     <main className="mx-auto max-w-2xl px-6 py-16">
       <h1 className="text-3xl font-semibold tracking-tight">GrowthPlatform</h1>
       <p className="mt-4 text-slate-600">Local development workspace. No live customer data.</p>
-      <nav className="mt-6 flex gap-4"><Link className="underline" href="/studio/salon">Salon demo</Link><Link className="underline" href="/studio/gym">Gym demo</Link></nav>
+      <nav className="mt-6 flex gap-4"><Link className="underline" href="/studio/preview-salon">Salon demo</Link><Link className="underline" href="/studio/preview-gym">Gym demo</Link><Link className="underline" href="/staff">Staff queue</Link></nav>
       <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold">Application readiness</h2>
         <p className="mt-3 text-slate-600" role="status" aria-live="polite">

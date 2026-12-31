@@ -16,7 +16,20 @@ const demos: Record<string, Studio> = {
 
 export default async function StudioPage({ params }: { params: Promise<{ site: string }> }) {
   const { site } = await params;
-  const studio = Object.hasOwn(demos, site) ? demos[site] : null;
+  if (!/^[a-z0-9-]{1,50}$/.test(site)) notFound();
+  if (!site.startsWith("preview-")) {
+    let actual: Studio | null = null;
+    let unavailable = false;
+    try {
+      const result = await fetch("http://127.0.0.1:8000/v1/public/offers?site=" + encodeURIComponent(site), { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5000) });
+      if (result.ok) actual = await result.json() as Studio;
+      else unavailable = result.status !== 404;
+    } catch { unavailable = true; }
+    if (actual) return <Journey studio={actual} site={site} live/>;
+    if (unavailable) return <main className="studio-shell"><h1>Catalogue unavailable</h1><p>Start the API or use a preview from the home page.</p></main>;
+  }
+  const preview = site.replace(/^preview-/, "");
+  const studio = Object.hasOwn(demos, preview) ? demos[preview] : null;
   if (!studio) notFound();
   return <Journey studio={studio} site={site}/>;
 }

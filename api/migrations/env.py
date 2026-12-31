@@ -3,6 +3,7 @@ from alembic import context
 from app.core.database import Base, build_engine
 from app.core.settings import get_settings
 from app.modules.catalogue import models as catalogue_models  # noqa: F401 - register metadata
+from app.modules.crm import models as crm_models  # noqa: F401 - register metadata
 from app.modules.identity import auth_models, models  # noqa: F401 - register persistence metadata
 
 target_metadata = Base.metadata

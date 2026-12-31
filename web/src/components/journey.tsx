@@ -22,6 +22,7 @@ export default function Journey({ studio, site, live = false }: { studio: Studio
   const [date, setDate] = useState("");
   const [marketing, setMarketing] = useState(false);
   const [pending, setPending] = useState(false);
+  const [serverTotal, setServerTotal] = useState<{ price_minor: number | null; duration_minutes: number } | null>(null);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [slider, setSlider] = useState(50);
@@ -33,8 +34,18 @@ export default function Journey({ studio, site, live = false }: { studio: Studio
   const duration = (selected?.duration_minutes ?? 0) + choices.reduce((sum, c) => sum + c.duration_delta_minutes, 0);
   const filtered = studio.offers.filter(o => o.name.toLowerCase().includes(query.toLowerCase()) && (!free || o.price_minor === 0) && (!compare || saved.includes(o.slug)));
   function choose(offer: Service) {
-    setSelected(offer); setVariant(""); setModifiers([]); setReceipt(null); setError("");
+    setSelected(offer); setServerTotal(null); setVariant(""); setModifiers([]); setReceipt(null); setError("");
     requestAnimationFrame(() => formRef.current?.focus());
+  }
+  async function verifyEstimate() {
+    if (!selected || inFlight.current) return;
+    inFlight.current = true; setPending(true); setError("");
+    try {
+      const response = await fetch("/api/studio/" + encodeURIComponent(site) + "/estimates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer_revision: selected.revision_id, form_revision: selected.form_revision, variant_id: variant || null, modifier_ids: modifiers }), signal: AbortSignal.timeout(12000) });
+      if (!response.ok) throw new Error("Selection unavailable. Refresh the catalogue.");
+      setServerTotal(await response.json());
+    } catch { setError("Could not verify selection. Refresh the catalogue and try again."); }
+    finally { inFlight.current = false; setPending(false); }
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,9 +78,9 @@ export default function Journey({ studio, site, live = false }: { studio: Studio
       </section>
       {selected && <section className="studio-card studio-intake" tabIndex={-1} ref={formRef}><h2>{selected.name}</h2>
         {receipt ? <div role="status"><h3>Request {receipt.status}</h3><p>Reference: {receipt.reference}</p>{receipt.due_at && <p>Response expected by {new Date(receipt.due_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>}<p>{live ? "Keep your reference for branch follow-up." : "Nothing was stored."}</p><button type="button" onClick={() => {setSelected(null); setEmail(""); setDate(""); setMarketing(false);}}>Back to services</button></div> : <form onSubmit={submit}>
-          <fieldset disabled={pending}><legend>Customize your service</legend>{selected.variants.length > 0 && <label>Variation<select value={variant} onChange={e => setVariant(e.target.value)}><option value="">Standard</option>{selected.variants.map(v => <option key={v.id} value={v.id}>{v.label} (+{money(v.price_delta_minor)})</option>)}</select></label>}
-          {selected.modifiers.map(m => <label className="studio-check" key={m.id}><input type="checkbox" checked={modifiers.includes(m.id)} onChange={() => setModifiers(old => old.includes(m.id) ? old.filter(x => x !== m.id) : [...old, m.id])}/>{m.label} (+{money(m.price_delta_minor)})</label>)}
-          <p aria-live="polite">Indicative total: <strong>{money(total)}</strong> · {duration} min</p>
+          <fieldset disabled={pending}><legend>Customize your service</legend>{selected.variants.length > 0 && <label>Variation<select value={variant} onChange={e => { setVariant(e.target.value); setServerTotal(null); }}><option value="">Standard</option>{selected.variants.map(v => <option key={v.id} value={v.id}>{v.label} (+{money(v.price_delta_minor)})</option>)}</select></label>}
+          {selected.modifiers.map(m => <label className="studio-check" key={m.id}><input type="checkbox" checked={modifiers.includes(m.id)} onChange={() => { setServerTotal(null); setModifiers(old => old.includes(m.id) ? old.filter(x => x !== m.id) : [...old, m.id]); }}/>{m.label} (+{money(m.price_delta_minor)})</label>)}
+          <p aria-live="polite">{serverTotal ? "Server estimate" : "Indicative total"}: <strong>{money(serverTotal ? serverTotal.price_minor : total)}</strong> · {serverTotal?.duration_minutes ?? duration} min</p>{live && <button type="button" onClick={verifyEstimate}>Verify estimate</button>}
           <label>Email for the reply<input required type="email" maxLength={254} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)}/></label><label>Preferred date (optional)<input type="date" value={date} onChange={e => setDate(e.target.value)}/></label><label className="studio-check"><input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)}/> Optional: receive marketing updates</label></fieldset>
           {error && <p className="studio-error" role="alert">{error}</p>}
           <button className="studio-button" type="submit" disabled={pending}>{pending ? "Sending…" : error ? "Retry request" : "Request service"}</button>
