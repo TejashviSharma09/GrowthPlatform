@@ -236,6 +236,9 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Policies on catalogue children depend on branch_offer. Drop them first.
+    for table in TABLES:
+        op.execute(f"DROP POLICY scoped_read ON {table}")
     for table in reversed(TABLES):
         op.drop_table(table)
     for name in ("catalogue_assignment_guard", "catalogue_child_guard", "catalogue_revision_guard"):

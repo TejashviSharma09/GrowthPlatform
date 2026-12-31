@@ -87,6 +87,6 @@ incident/restore rehearsals and live-release evidence remain pending.
 | ID | Task | Status | Evidence / next action |
 |---|---|---|---|
 | 3.1 | Publish configurable catalogue | READY_FOR_REVIEW | [Catalogue](phase3/CATALOGUE.md); new DB/CI and founder acceptance pending |
-| 3.2 | Mobile customer journey | NOT_STARTED | Branded SSR catalogue and accessible interaction |
+| 3.2 | Mobile customer journey | READY_FOR_REVIEW | [Journey](phase3/JOURNEY.md); browser acceptance pending |
 | 3.3 | Public API and CRM contracts | NOT_STARTED | Verified public scope, estimate and request contracts |
 | 3.4 | Reliable follow-up and exit | NOT_STARTED | Atomic lead/outbox, queue, imports and exit tests |
