@@ -1,0 +1,97 @@
+{
+  "commit": null,
+  "api_manifest_digest": null,
+  "web_manifest_digest": null,
+  "previous_api_manifest_digest": null,
+  "previous_web_manifest_digest": null,
+  "current_schema": null,
+  "target_schema": null,
+  "migration_seconds": null,
+  "restore_seconds": null,
+  "rollback_owner": null,
+  "release_owner": null,
+  "change_ref": null,
+  "observation_window_ref": null,
+  "approval_ref": null,
+  "enabled_packs": [
+    "salon",
+    "gym"
+  ],
+  "enabled_capabilities": [],
+  "checks": {
+    "alarms": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "ci": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "consent_handover_pause": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "db_concurrency": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "dependency_review": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "image_scan": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "journey_gym": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "journey_salon": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "operator_approval": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "previous_image_compatibility": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "queue_recovery": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "restore": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "rollback": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "schema_rehearsal": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "secret_scan": {
+      "status": "pending",
+      "evidence_ref": null
+    },
+    "tenant_fairness": {
+      "status": "pending",
+      "evidence_ref": null
+    }
+  },
+  "critical_open": null,
+  "lesser_issues": [],
+  "load": {
+    "p95_ms": null,
+    "unexpected_error_rate": null,
+    "expected_peak_rps": null,
+    "achieved_rps": null,
+    "duration_seconds": null,
+    "evidence_ref": null
+  }
+}

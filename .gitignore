@@ -29,3 +29,6 @@ next-env.d.ts
 *.tsbuildinfo
 *.pem
 backups/
+playwright-report/
+test-results/
+.release-evidence/

@@ -24,7 +24,7 @@ from app.modules.catalogue.models import (
 )
 from app.modules.catalogue.service import visible_at
 from app.modules.identity.auth import COOKIE
-from app.modules.identity.auth_models import sessions
+from app.modules.identity.auth_models import rate_buckets, sessions
 from app.modules.identity.crypto import digest, new_token
 from app.modules.identity.models import branch_grants, branches, memberships, tenants, users
 from app.modules.identity.rls import bind_scope
@@ -54,13 +54,16 @@ def test_availability_boundaries_and_seed_prices():
 @pytest.fixture
 def catalogue_fixture():
     owner = build_engine(Settings(), migration=True)
-    a, b, ba, ba2, bb, u, m = [uuid4() for _ in range(7)]
+    a, b, ba, ba2, bb, bb2, u, m = [uuid4() for _ in range(8)]
     token = new_token()
     try:
         with Session(owner) as db, db.begin():
+            # The disposable integration DB has one demo-wide limiter.
+            # Reset between independent fixtures, never during a request race.
+            db.execute(delete(rate_buckets).where(rate_buckets.c.bucket == "crm-public-global"))
             for t in (a, b):
                 db.execute(insert(tenants).values(id=t, slug=str(t), name="Synthetic"))
-            for t, br in ((a, ba), (a, ba2), (b, bb)):
+            for t, br in ((a, ba), (a, ba2), (b, bb), (b, bb2)):
                 db.execute(insert(branches).values(id=br, tenant_id=t, name="Synthetic"))
             db.execute(insert(users).values(id=u))
             db.execute(insert(memberships).values(id=m, tenant_id=a, user_id=u, role="staff"))
@@ -77,6 +80,7 @@ def catalogue_fixture():
             seed(db, a, ba, "salon")
             seed(db, a, ba2, "gym")
             seed(db, b, bb, "salon")
+            seed(db, b, bb2, "gym")
         yield owner, Scope(a, ba, m, u, "staff", 1), ba2, b, bb, token
     finally:
         with owner.begin() as conn:

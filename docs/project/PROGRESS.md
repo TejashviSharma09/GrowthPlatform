@@ -1,6 +1,6 @@
 # Progress tracker
 
-Current phase: 6 (synthetic technical learning only). Reviewed main: 5429df8300451ad95fc5c7dbd313b8283d37a7c5.
+Current phase: 8 (synthetic technical learning only). Reviewed main: a0185f18dc33fc9910a03dd1d30701dad1cf1d7c.
 Commercial Phase 0 is NOT VALIDATED; [entry review](phase1/ENTRY.md).
 The original five Phase 0 sections are expanded below. Work status is separate
 from commercial validation. No customer facts are recorded here.
@@ -142,3 +142,12 @@ stale schema tests; actual PostgreSQL, CI and founder evidence remain open.
 | 7.2 | Rules engine | READY_FOR_REVIEW | [Rules](phase7/RULES.md); PostgreSQL and founder review pending |
 | 7.3 | Staff, manager, owner views | READY_FOR_REVIEW | [Views](phase7/VIEWS.md); database and browser review pending |
 | 7.4 | Optional commercial modules | READY_FOR_REVIEW | [Commercial](phase7/COMMERCIAL.md); database, pilot and founder review pending |
+
+## Phase 8 — testing, CI and release evidence
+
+| ID | Task | Status | Evidence / next action |
+|---|---|---|---|
+| 8.1 | Test pyramid | READY_FOR_REVIEW | [Pyramid](phase8/PYRAMID.md); integration/browser evidence pending |
+| 8.2 | Build pipeline | READY_FOR_REVIEW | [Pipeline](phase8/PIPELINE.md); hosted CI and image scan pending |
+| 8.3 | Failure rehearsals | READY_FOR_REVIEW | [Failure matrix](phase8/FAILURES.md); DB, restore, load and real queue evidence pending |
+| 8.4 | Release ticket | READY_FOR_REVIEW | [Release gate](phase8/RELEASE.md); no production approval or verified release evidence |
