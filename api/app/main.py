@@ -18,6 +18,7 @@ from app.modules.channels.dispatch import router as dispatch_router
 from app.modules.channels.routes import router as channel_router
 from app.modules.crm.followup import router as followup_router
 from app.modules.crm.routes import router as crm_router
+from app.modules.feedback.routes import router as feedback_router
 from app.modules.identity.auth import router as auth_router
 from app.modules.identity.scope import router as scope_router
 from app.modules.payments.routes import router as payment_router
@@ -71,6 +72,7 @@ app.include_router(channel_router)
 app.include_router(dispatch_router)
 app.include_router(whatsapp_router)
 app.include_router(social_router)
+app.include_router(feedback_router)
 
 
 @app.exception_handler(SQLAlchemyError)

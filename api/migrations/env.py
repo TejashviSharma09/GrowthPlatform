@@ -8,6 +8,7 @@ from app.modules.catalogue import models as catalogue_models  # noqa: F401 - reg
 from app.modules.channels import delivery_models  # noqa: F401
 from app.modules.channels import models as channel_models  # noqa: F401 - register metadata
 from app.modules.crm import models as crm_models  # noqa: F401 - register metadata
+from app.modules.feedback import models as feedback_models  # noqa: F401
 from app.modules.identity import auth_models, models  # noqa: F401 - register persistence metadata
 from app.modules.payments import models as payment_models  # noqa: F401 - register metadata
 from app.modules.quotes import models as quote_models  # noqa: F401 - register metadata

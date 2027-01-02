@@ -1,6 +1,6 @@
 # Progress tracker
 
-Current phase: 4 (technical learning only). Reviewed main: ca97d7655a598e94f8f3697f905afe0ea3aa0b2c.
+Current phase: 5 (synthetic technical learning only). Reviewed main: d7bba1aba0ddea145655348a6215321dbc0c57fa.
 Commercial Phase 0 is NOT VALIDATED; [entry review](phase1/ENTRY.md).
 The original five Phase 0 sections are expanded below. Work status is separate
 from commercial validation. No customer facts are recorded here.
@@ -103,3 +103,16 @@ Founder and browser acceptance remain open; Phase 4 is synthetic learning only.
 | 4.3 | Prevent double booking | READY_FOR_REVIEW | [Capacity](phase4/CAPACITY.md); PostgreSQL concurrency pending |
 | 4.4 | Hosted checkout | READY_FOR_REVIEW | [Fake checkout](phase4/PAYMENTS.md); live-provider gate remains blocked |
 | 4.5 | Acceptance suite | READY_FOR_REVIEW | [Exit checks](phase4/EXIT.md); DB and founder evidence pending |
+
+Phase 4 latest main CI [failed](https://github.com/TejashviSharma09/GrowthPlatform/actions/runs/52968346691)
+at API lint. The prerequisite repair addresses import order, formatting and
+stale schema tests; actual PostgreSQL, CI and founder evidence remain open.
+
+## Phase 5 — WhatsApp, social, content and reviews
+
+| ID | Task | Status | Evidence / next action |
+|---|---|---|---|
+| 5.1 | Channel adapter | READY_FOR_REVIEW | [Inbox](phase5/CHANNEL_PREVIEW.md) and [dispatch](phase5/DISPATCH.md); synthetic worker prepared; DB/CI, live release and operator evidence pending |
+| 5.2 | WhatsApp integration | READY_FOR_REVIEW | [WhatsApp preview](phase5/WHATSAPP.md); client-owned live verification, DB/CI pending |
+| 5.3 | Instagram, Facebook and content | READY_FOR_REVIEW | [Social preview](phase5/SOCIAL.md); authenticated rehearsal and attribution, DB/CI and account approval pending |
+| 5.4 | Feedback and Google reviews | READY_FOR_REVIEW | [Feedback preview and exit](phase5/FEEDBACK.md); DB/CI, live release and founder review pending |

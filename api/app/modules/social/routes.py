@@ -262,7 +262,7 @@ def ingest(
             .one_or_none()
         )
         now = datetime.now(UTC)
-        if event.occurred_at > now:
+        if event.occurred_at > now or event.occurred_at < row["scheduled_at"]:
             raise HTTPException(422, "Future event")
         if event.kind == "customer_reply":
             action = "manual"

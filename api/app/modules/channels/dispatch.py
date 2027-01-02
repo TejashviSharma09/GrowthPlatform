@@ -325,10 +325,13 @@ def dispatch(
                 .one_or_none()
                 or {}
             )
+            fresh = clock()
+            if fresh.date() != now.date():
+                break  # Next invocation starts a new UTC budget day.
             purpose = job["purpose"]
             decision = check_eligibility(
                 Eligibility(
-                    now=now,
+                    now=fresh,
                     last_inbound=convo["last_inbound_at"],
                     purpose=purpose,
                     connection_active=active == convo["connection_id"],
@@ -339,18 +342,18 @@ def dispatch(
                     consent=bool(consent.get(f"{purpose}_consent")),
                     template_approved=bool(consent.get(f"{purpose}_template")),
                     remaining_sends=settings.preview_daily_cap - count,
-                    branch_open=next_open(now) == now,
+                    branch_open=next_open(fresh) == fresh,
                     booking_allows=True,
                 )
             )
             attempt = job["attempts"]
             if not decision.allowed:
-                state, reason, when, receipt = "suppressed", decision.reason, now, None
+                state, reason, when, receipt = "suppressed", decision.reason, fresh, None
             else:
                 attempt += 1
                 count += 1
                 state, reason, when, receipt = outcome(
-                    job["scenario"], attempt, job["logical_key"], now
+                    job["scenario"], attempt, job["logical_key"], fresh
                 )
             finish(db, scope, job, state, reason, attempt, when, receipt)
             processed += 1

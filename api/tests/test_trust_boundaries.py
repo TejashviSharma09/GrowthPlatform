@@ -13,6 +13,7 @@ from app.modules.catalogue import models as catalogue_models  # noqa: F401
 from app.modules.channels import delivery_models  # noqa: F401
 from app.modules.channels import models as channel_models  # noqa: F401
 from app.modules.crm import models as crm_models  # noqa: F401
+from app.modules.feedback import models as feedback_models  # noqa: F401
 from app.modules.identity import auth_models  # noqa: F401
 from app.modules.identity.models import (
     audit_events,
@@ -108,6 +109,8 @@ def test_schema_registered_and_has_composite_grants():
         "social_comment",
         "social_event",
         "social_metric",
+        "customer_feedback",
+        "google_review_preview",
     }
     assert {tuple(fk.column_keys) for fk in branch_grants.foreign_key_constraints} == {
         ("tenant_id", "membership_id"),
