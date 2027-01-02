@@ -11,6 +11,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.core.database import get_engine
 from app.core.settings import get_settings
+from app.modules.ai.routes import router as ai_router
 from app.modules.bookings.routes import router as booking_router
 from app.modules.capacity.routes import router as capacity_router
 from app.modules.catalogue.routes import router as catalogue_router
@@ -60,6 +61,7 @@ async def security_headers(request: Request, call_next):
 
 
 app.include_router(auth_router)
+app.include_router(ai_router)
 app.include_router(scope_router)
 app.include_router(catalogue_router)
 app.include_router(followup_router)

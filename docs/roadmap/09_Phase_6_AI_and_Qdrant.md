@@ -64,3 +64,10 @@ Require zero cross-tenant disclosures, unapproved actions or invented transactio
 ---
 
 [Start here](00_Start_Here.md) · [Previous guide](08_Phase_5_WhatsApp_and_Social.md) · [Next guide](10_Phase_7_Retention_BI_and_Operations.md)
+
+## Revised Phase 6A–6L
+
+The original release gates above remain authoritative. The expanded implementation
+and teaching tasks are recorded in the [tracker](../project/PROGRESS.md) and
+[Phase 6A](../project/phase6/A.md) through [Phase 6L](../project/phase6/L.md).
+These are synthetic preview deliverables, not production release acceptance.

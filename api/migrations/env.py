@@ -2,6 +2,7 @@ from alembic import context
 
 from app.core.database import Base, build_engine
 from app.core.settings import get_settings
+from app.modules.ai import run_models  # noqa: F401
 from app.modules.bookings import models as booking_models  # noqa: F401 - register metadata
 from app.modules.capacity import models as capacity_models  # noqa: F401 - register metadata
 from app.modules.catalogue import models as catalogue_models  # noqa: F401 - register metadata

@@ -1,6 +1,6 @@
 # Progress tracker
 
-Current phase: 5 (synthetic technical learning only). Reviewed main: d7bba1aba0ddea145655348a6215321dbc0c57fa.
+Current phase: 6 (synthetic technical learning only). Reviewed main: 5429df8300451ad95fc5c7dbd313b8283d37a7c5.
 Commercial Phase 0 is NOT VALIDATED; [entry review](phase1/ENTRY.md).
 The original five Phase 0 sections are expanded below. Work status is separate
 from commercial validation. No customer facts are recorded here.
@@ -116,3 +116,20 @@ stale schema tests; actual PostgreSQL, CI and founder evidence remain open.
 | 5.2 | WhatsApp integration | READY_FOR_REVIEW | [WhatsApp preview](phase5/WHATSAPP.md); client-owned live verification, DB/CI pending |
 | 5.3 | Instagram, Facebook and content | READY_FOR_REVIEW | [Social preview](phase5/SOCIAL.md); authenticated rehearsal and attribution, DB/CI and account approval pending |
 | 5.4 | Feedback and Google reviews | READY_FOR_REVIEW | [Feedback preview and exit](phase5/FEEDBACK.md); DB/CI, live release and founder review pending |
+
+## Phase 6 — applied AI (synthetic preview)
+
+| ID | Task | Status | Evidence / next action |
+|---|---|---|---|
+| 6.1 | LLM foundations | READY_FOR_REVIEW | [6A implementation](phase6/A.md); founder and live gates pending |
+| 6.2 | Advanced RAG | READY_FOR_REVIEW | [6B implementation](phase6/B.md); founder and live gates pending |
+| 6.3 | Tool calling | READY_FOR_REVIEW | [6C implementation](phase6/C.md); founder and live gates pending |
+| 6.4 | Multi-step workflows | READY_FOR_REVIEW | [6D implementation](phase6/D.md); founder and live gates pending |
+| 6.5 | LangGraph orchestration | READY_FOR_REVIEW | [6E implementation](phase6/E.md); founder and live gates pending |
+| 6.6 | Memory and context | READY_FOR_REVIEW | [6F implementation](phase6/F.md); founder and live gates pending |
+| 6.7 | Multi-agent systems | READY_FOR_REVIEW | [6G implementation](phase6/G.md); founder and live gates pending |
+| 6.8 | Durable execution | READY_FOR_REVIEW | [6H implementation](phase6/H.md); founder and live gates pending |
+| 6.9 | MCP and A2A | READY_FOR_REVIEW | [6I implementation](phase6/I.md); founder and live gates pending |
+| 6.10 | Multimodal AI | READY_FOR_REVIEW | [6J implementation](phase6/J.md); founder and live gates pending |
+| 6.11 | AI security | READY_FOR_REVIEW | [6K implementation](phase6/K.md); founder and live gates pending |
+| 6.12 | Evals and LLMOps | READY_FOR_REVIEW | [6L implementation](phase6/L.md); founder and live gates pending |

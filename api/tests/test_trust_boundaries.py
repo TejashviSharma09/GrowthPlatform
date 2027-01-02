@@ -111,6 +111,7 @@ def test_schema_registered_and_has_composite_grants():
         "social_metric",
         "customer_feedback",
         "google_review_preview",
+        "ai_preview_run",
     }
     assert {tuple(fk.column_keys) for fk in branch_grants.foreign_key_constraints} == {
         ("tenant_id", "membership_id"),
