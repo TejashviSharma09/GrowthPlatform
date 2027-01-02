@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     )
     demo_sites: dict[str, DemoSite] = Field(default_factory=dict)
     outbound_mode: Literal["disabled", "fake"] = "disabled"
+    fake_channel_secret: SecretStr | None = None
+    preview_daily_cap: int = Field(default=0, ge=0, le=100)
+    preview_dispatch_enabled: bool = False
     max_daily_sends: int = Field(default=0, ge=0, le=0)
     ai_provider: Literal["disabled", "fake"] = "disabled"
     ai_daily_budget: Decimal = Field(default=Decimal("0"), ge=0, le=0)
@@ -72,6 +75,14 @@ class Settings(BaseSettings):
                 value = value.get_secret_value()
             if value:
                 raise ValueError(f"{name} is not enabled in the local foundation")
+        if self.fake_channel_secret is not None and (
+            self.outbound_mode != "fake" or len(self.fake_channel_secret.get_secret_value()) < 32
+        ):
+            raise ValueError("Channel preview requires fake mode and a local signing secret")
+        if (self.preview_dispatch_enabled or self.preview_daily_cap) and (
+            self.outbound_mode != "fake" or self.fake_channel_secret is None
+        ):
+            raise ValueError("Preview dispatch requires fake channel configuration")
         if self.checkout_mode == "fake":
             secret = self.fake_checkout_secret
             if secret is None or len(secret.get_secret_value()) < 32:

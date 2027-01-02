@@ -43,8 +43,9 @@ class Event(StrictModel):
     order_ref: Ref
     payment_ref: Ref | None = None
     refund_ref: Ref | None = None
-    kind: Literal["pending", "captured", "failed", "unknown", "disputed",
-                  "refund_settled", "refund_unknown"]
+    kind: Literal[
+        "pending", "captured", "failed", "unknown", "disputed", "refund_settled", "refund_unknown"
+    ]
     amount_minor: int = Field(strict=True, ge=1, le=20_000_000_000)
     currency: str = Field(pattern=r"^[A-Z]{3}$")
 
@@ -71,10 +72,16 @@ def checkout(tenant: UUID, branch: UUID, payload: Checkout, request: Request, db
         scope = manager_scope(db, request, tenant, branch, write=True)
         series_lock(db, scope, f"payment-op:{payload.operation_key}")
         booking = lock_reservation(db, scope, payload.reservation_id)
-        old = db.execute(select(payment_attempt).where(
-            own_scope(payment_attempt, scope),
-            payment_attempt.c.operation_key == payload.operation_key
-        )).mappings().one_or_none()
+        old = (
+            db.execute(
+                select(payment_attempt).where(
+                    own_scope(payment_attempt, scope),
+                    payment_attempt.c.operation_key == payload.operation_key,
+                )
+            )
+            .mappings()
+            .one_or_none()
+        )
         if old is not None:
             if old["reservation_id"] != payload.reservation_id:
                 raise HTTPException(409, "Operation key reused")
@@ -83,43 +90,70 @@ def checkout(tenant: UUID, branch: UUID, payload: Checkout, request: Request, db
             quote = quote_for_booking(db, scope, booking)
             now = datetime.now(UTC)
             if (
-                quote["status"] != "accepted" or quote["expires_at"] <= now
-                or booking["starts_at"] <= now or quote["deposit_minor"] <= 0
-                or (booking["mode"] != "manual" and (
-                    booking["status"] != "held" or booking["hold_until"] <= now
-                ))
+                quote["status"] != "accepted"
+                or quote["expires_at"] <= now
+                or booking["starts_at"] <= now
+                or quote["deposit_minor"] <= 0
+                or (
+                    booking["mode"] != "manual"
+                    and (booking["status"] != "held" or booking["hold_until"] <= now)
+                )
                 or (
                     booking["mode"] == "manual"
                     and booking["status"] not in {"requested", "confirmed"}
                 )
             ):
                 raise HTTPException(409, "Valid booking and positive deposit required")
-            if db.execute(select(payment_attempt.c.id).where(
-                own_scope(payment_attempt, scope),
-                payment_attempt.c.reservation_id == booking["id"],
-            )).first():
+            if db.execute(
+                select(payment_attempt.c.id).where(
+                    own_scope(payment_attempt, scope),
+                    payment_attempt.c.reservation_id == booking["id"],
+                )
+            ).first():
                 raise HTTPException(409, "Reservation already has a deposit attempt")
             attempt_id = uuid4()
-            db.execute(insert(payment_attempt).values(
-                id=attempt_id, **scoped_values(scope), reservation_id=booking["id"],
-                operation_key=payload.operation_key, merchant_ref=adapter.merchant(branch),
-                provider="fake", order_ref=adapter.order(attempt_id), status="created",
-                amount_minor=quote["deposit_minor"], currency="INR",
-            ))
+            db.execute(
+                insert(payment_attempt).values(
+                    id=attempt_id,
+                    **scoped_values(scope),
+                    reservation_id=booking["id"],
+                    operation_key=payload.operation_key,
+                    merchant_ref=adapter.merchant(branch),
+                    provider="fake",
+                    order_ref=adapter.order(attempt_id),
+                    status="created",
+                    amount_minor=quote["deposit_minor"],
+                    currency="INR",
+                )
+            )
     # First transaction has committed. Fake order recovery is deterministic; no remote call.
     order_ref = adapter.order(attempt_id)
     with db.begin():
         scope = manager_scope(db, request, tenant, branch, write=True)
         attempt = lock_payment(db, scope, attempt_id)
         if attempt["status"] == "created":
-            attempt = db.execute(update(payment_attempt).where(
-                own_scope(payment_attempt, scope), payment_attempt.c.id == attempt_id,
-            ).values(status="pending").returning(payment_attempt)).mappings().one()
+            attempt = (
+                db.execute(
+                    update(payment_attempt)
+                    .where(
+                        own_scope(payment_attempt, scope),
+                        payment_attempt.c.id == attempt_id,
+                    )
+                    .values(status="pending")
+                    .returning(payment_attempt)
+                )
+                .mappings()
+                .one()
+            )
         return {
-            "attempt_id": attempt_id, "order_ref": order_ref,
-            "merchant_ref": attempt["merchant_ref"], "amount_minor": attempt["amount_minor"],
-            "currency": attempt["currency"], "status": attempt["status"],
-            "checkout_mode": "fake", "checkout_url": None,
+            "attempt_id": attempt_id,
+            "order_ref": order_ref,
+            "merchant_ref": attempt["merchant_ref"],
+            "amount_minor": attempt["amount_minor"],
+            "currency": attempt["currency"],
+            "status": attempt["status"],
+            "checkout_mode": "fake",
+            "checkout_url": None,
         }
 
 
@@ -166,9 +200,16 @@ def request_refund(tenant: UUID, branch: UUID, payload: RefundRequest, request: 
         scope = manager_scope(db, request, tenant, branch, write=True)
         series_lock(db, scope, f"refund-op:{payload.operation_key}")
         payment = lock_payment(db, scope, payload.payment_id)
-        old = db.execute(select(refund).where(
-            own_scope(refund, scope), refund.c.operation_key == payload.operation_key,
-        )).mappings().one_or_none()
+        old = (
+            db.execute(
+                select(refund).where(
+                    own_scope(refund, scope),
+                    refund.c.operation_key == payload.operation_key,
+                )
+            )
+            .mappings()
+            .one_or_none()
+        )
         if old is not None:
             if (
                 old["payment_id"] != payload.payment_id
@@ -178,16 +219,30 @@ def request_refund(tenant: UUID, branch: UUID, payload: RefundRequest, request: 
             return dict(old)
         if payment["status"] != "captured":
             raise HTTPException(409, "Captured undisputed payment required")
-        committed = db.execute(select(func.coalesce(func.sum(refund.c.amount_minor), 0)).where(
-            own_scope(refund, scope), refund.c.payment_id == payload.payment_id,
-            refund.c.status != "failed",
-        )).scalar_one()
+        committed = db.execute(
+            select(func.coalesce(func.sum(refund.c.amount_minor), 0)).where(
+                own_scope(refund, scope),
+                refund.c.payment_id == payload.payment_id,
+                refund.c.status != "failed",
+            )
+        ).scalar_one()
         if committed + payload.amount_minor > payment["amount_minor"]:
             raise HTTPException(409, "Refund exceeds captured amount")
-        return dict(db.execute(insert(refund).values(
-            id=uuid4(), **scoped_values(scope), **payload.model_dump(), version=1,
-            status="requested",
-        ).returning(refund)).mappings().one())
+        return dict(
+            db.execute(
+                insert(refund)
+                .values(
+                    id=uuid4(),
+                    **scoped_values(scope),
+                    **payload.model_dump(),
+                    version=1,
+                    status="requested",
+                )
+                .returning(refund)
+            )
+            .mappings()
+            .one()
+        )
 
 
 @router.patch("/refunds/{refund_id}")
@@ -197,21 +252,30 @@ def change_refund(
     adapter = gateway()
     with db.begin():
         scope = manager_scope(db, request, tenant, branch, write=True)
-        source = db.execute(select(refund.c.payment_id).where(
-            own_scope(refund, scope), refund.c.id == refund_id,
-        )).scalar_one_or_none()
+        source = db.execute(
+            select(refund.c.payment_id).where(
+                own_scope(refund, scope),
+                refund.c.id == refund_id,
+            )
+        ).scalar_one_or_none()
         if source is None:
             raise HTTPException(404, "Refund not found")
         payment = lock_payment(db, scope, source)
-        row = db.execute(select(refund).where(
-            own_scope(refund, scope), refund.c.id == refund_id
-        ).with_for_update()).mappings().one()
+        row = (
+            db.execute(
+                select(refund)
+                .where(own_scope(refund, scope), refund.c.id == refund_id)
+                .with_for_update()
+            )
+            .mappings()
+            .one()
+        )
         if row["version"] != payload.expected_version:
             raise HTTPException(409, "Refund changed")
         if (
             not transition_allowed(REFUND, row["status"], payload.status)
-            or (payload.status in {"approved","submitted"} and payment["status"] != "captured")
-            or (payload.status == "failed" and row["status"] not in {"requested","approved"})
+            or (payload.status in {"approved", "submitted"} and payment["status"] != "captured")
+            or (payload.status == "failed" and row["status"] not in {"requested", "approved"})
         ):
             raise HTTPException(409, "Invalid refund transition")
         values = {}
@@ -220,25 +284,40 @@ def change_refund(
         if payload.status == "submitted":
             # Fake provider operation reference only; settlement requires signed callback.
             values["external_ref"] = adapter.refund(refund_id)
-        return dict(db.execute(update(refund).where(
-            own_scope(refund, scope), refund.c.id == refund_id
-        ).values(status=payload.status, version=row["version"] + 1, **values)
-            .returning(refund)).mappings().one())
+        return dict(
+            db.execute(
+                update(refund)
+                .where(own_scope(refund, scope), refund.c.id == refund_id)
+                .values(status=payload.status, version=row["version"] + 1, **values)
+                .returning(refund)
+            )
+            .mappings()
+            .one()
+        )
 
 
 @router.get("/reconcile")
 def reconcile(
-    tenant: UUID, branch: UUID, request: Request, db: Db,
+    tenant: UUID,
+    branch: UUID,
+    request: Request,
+    db: Db,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0, le=10000)] = 0,
 ):
     with db.begin():
         scope = manager_scope(db, request, tenant, branch)
         return {
-            table.name: [dict(row) for row in db.execute(select(table).where(
-                own_scope(table, scope)
-            ).order_by(table.c.created_at.desc(), table.c.id).offset(offset).limit(limit)
-            ).mappings()]
+            table.name: [
+                dict(row)
+                for row in db.execute(
+                    select(table)
+                    .where(own_scope(table, scope))
+                    .order_by(table.c.created_at.desc(), table.c.id)
+                    .offset(offset)
+                    .limit(limit)
+                ).mappings()
+            ]
             for table in (payment_attempt, refund, receipt, review_case)
         }
 
@@ -249,16 +328,34 @@ def resolve(
 ):
     with db.begin():
         scope = manager_scope(db, request, tenant, branch, write=True)
-        row = db.execute(select(review_case).where(
-            own_scope(review_case, scope), review_case.c.id == case_id,
-        ).with_for_update()).mappings().one_or_none()
+        row = (
+            db.execute(
+                select(review_case)
+                .where(
+                    own_scope(review_case, scope),
+                    review_case.c.id == case_id,
+                )
+                .with_for_update()
+            )
+            .mappings()
+            .one_or_none()
+        )
         if row is None:
             raise HTTPException(404, "Review not found")
         if row["resolved_at"] is not None:
             if row["resolution_ref"] != payload.resolution_ref:
                 raise HTTPException(409, "Review already resolved")
             return dict(row)
-        return dict(db.execute(update(review_case).where(
-            own_scope(review_case, scope), review_case.c.id == case_id,
-        ).values(resolved_at=datetime.now(UTC), resolution_ref=payload.resolution_ref)
-            .returning(review_case)).mappings().one())
+        return dict(
+            db.execute(
+                update(review_case)
+                .where(
+                    own_scope(review_case, scope),
+                    review_case.c.id == case_id,
+                )
+                .values(resolved_at=datetime.now(UTC), resolution_ref=payload.resolution_ref)
+                .returning(review_case)
+            )
+            .mappings()
+            .one()
+        )

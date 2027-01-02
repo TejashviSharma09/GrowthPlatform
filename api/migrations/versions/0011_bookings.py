@@ -97,9 +97,7 @@ def upgrade():
             "'needs_review')",
             name="ck_reservation_state",
         ),
-        CheckConstraint(
-            "status <> 'held' OR hold_until IS NOT NULL", name="ck_reservation_hold"
-        ),
+        CheckConstraint("status <> 'held' OR hold_until IS NOT NULL", name="ck_reservation_hold"),
     )
 
     branch_record(

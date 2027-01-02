@@ -115,6 +115,7 @@ channel_connections = Table(
     Column("provider_account_id", String(200), nullable=False),
     Column("status", String(20), nullable=False, server_default="disabled"),
     UniqueConstraint("provider", "provider_account_id", name="uq_channel_provider_account"),
+    UniqueConstraint("tenant_id", "branch_id", "id", name="uq_channel_scope_id"),
     ForeignKeyConstraint(
         ["tenant_id", "branch_id"],
         ["branches.tenant_id", "branches.id"],

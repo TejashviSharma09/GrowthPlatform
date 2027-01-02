@@ -118,9 +118,7 @@ def history(
 
 
 @router.post("/{request_id}", status_code=201, response_model=QuoteView)
-def draft(
-    tenant: UUID, branch: UUID, request_id: UUID, payload: Draft, request: Request, db: Db
-):
+def draft(tenant: UUID, branch: UUID, request_id: UUID, payload: Draft, request: Request, db: Db):
     with db.begin():
         scope = manager_scope(db, request, tenant, branch, write=True)
         # Lock operation key first, then series; serialize cross-series key reuse too.

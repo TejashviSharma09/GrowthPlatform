@@ -34,12 +34,10 @@ shared_session = branch_record(
     Column("capacity", Integer, nullable=False),
     Column("reserved", Integer, nullable=False),
     CheckConstraint(
-        "ends_at > starts_at AND capacity BETWEEN 1 AND 10000 "
-        "AND reserved BETWEEN 0 AND capacity", name="ck_session_capacity"
+        "ends_at > starts_at AND capacity BETWEEN 1 AND 10000 AND reserved BETWEEN 0 AND capacity",
+        name="ck_session_capacity",
     ),
-    UniqueConstraint(
-        "tenant_id", "branch_id", "label", "starts_at", name="uq_session_slot"
-    ),
+    UniqueConstraint("tenant_id", "branch_id", "label", "starts_at", name="uq_session_slot"),
 )
 
 allocation = branch_record(

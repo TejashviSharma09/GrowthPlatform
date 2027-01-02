@@ -56,9 +56,15 @@ def add_resource(tenant: UUID, branch: UUID, payload: ResourceInput, request: Re
     try:
         with db.begin():
             scope = manager_scope(db, request, tenant, branch, write=True)
-            row = db.execute(insert(resource).values(
-                id=uuid4(), **scoped_values(scope), **payload.model_dump()
-            ).returning(resource)).mappings().one()
+            row = (
+                db.execute(
+                    insert(resource)
+                    .values(id=uuid4(), **scoped_values(scope), **payload.model_dump())
+                    .returning(resource)
+                )
+                .mappings()
+                .one()
+            )
             return dict(row)
     except IntegrityError as exc:
         if getattr(exc.orig, "sqlstate", None) == "23505":
@@ -73,9 +79,15 @@ def add_session(tenant: UUID, branch: UUID, payload: SessionInput, request: Requ
     try:
         with db.begin():
             scope = manager_scope(db, request, tenant, branch, write=True)
-            row = db.execute(insert(shared_session).values(
-                id=uuid4(), **scoped_values(scope), **payload.model_dump(), reserved=0
-            ).returning(shared_session)).mappings().one()
+            row = (
+                db.execute(
+                    insert(shared_session)
+                    .values(id=uuid4(), **scoped_values(scope), **payload.model_dump(), reserved=0)
+                    .returning(shared_session)
+                )
+                .mappings()
+                .one()
+            )
             return dict(row)
     except IntegrityError as exc:
         if getattr(exc.orig, "sqlstate", None) == "23505":
@@ -85,15 +97,21 @@ def add_session(tenant: UUID, branch: UUID, payload: SessionInput, request: Requ
 
 @router.get("")
 def inventory(
-    tenant: UUID, branch: UUID, request: Request, db: Db,
+    tenant: UUID,
+    branch: UUID,
+    request: Request,
+    db: Db,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ):
     with db.begin():
         scope = manager_scope(db, request, tenant, branch)
         return {
-            table.name: [dict(row) for row in db.execute(select(table).where(
-                own_scope(table, scope)
-            ).order_by(table.c.id).limit(limit)).mappings()]
+            table.name: [
+                dict(row)
+                for row in db.execute(
+                    select(table).where(own_scope(table, scope)).order_by(table.c.id).limit(limit)
+                ).mappings()
+            ]
             for table in (resource, shared_session)
         }
 
@@ -122,16 +140,29 @@ def confirm(
 
 @router.post("/expire")
 def expire(
-    tenant: UUID, branch: UUID, request: Request, db: Db,
+    tenant: UUID,
+    branch: UUID,
+    request: Request,
+    db: Db,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ):
     with db.begin():
         scope = manager_scope(db, request, tenant, branch, write=True)
-        rows = db.execute(select(reservation).where(
-            own_scope(reservation, scope), reservation.c.status == "held",
-            reservation.c.hold_until <= datetime.now(UTC),
-        ).order_by(reservation.c.id).limit(limit).with_for_update(skip_locked=True)
-        ).mappings().all()
+        rows = (
+            db.execute(
+                select(reservation)
+                .where(
+                    own_scope(reservation, scope),
+                    reservation.c.status == "held",
+                    reservation.c.hold_until <= datetime.now(UTC),
+                )
+                .order_by(reservation.c.id)
+                .limit(limit)
+                .with_for_update(skip_locked=True)
+            )
+            .mappings()
+            .all()
+        )
         for row in rows:
             change_state(db, scope, row, "expired", "hold_expired")
         return {"expired": len(rows)}

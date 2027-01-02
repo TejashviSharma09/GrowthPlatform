@@ -46,9 +46,7 @@ reservation = branch_record(
         "'needs_review')",
         name="ck_reservation_state",
     ),
-    CheckConstraint(
-        "status <> 'held' OR hold_until IS NOT NULL", name="ck_reservation_hold"
-    ),
+    CheckConstraint("status <> 'held' OR hold_until IS NOT NULL", name="ck_reservation_hold"),
 )
 
 booking_event = branch_record(
@@ -84,8 +82,14 @@ payment_attempt = branch_record(
     UniqueConstraint("provider", "merchant_ref", "order_ref", name="uq_payment_order"),
     UniqueConstraint("provider", "merchant_ref", "payment_ref", name="uq_payment_capture"),
     UniqueConstraint(
-        "tenant_id", "branch_id", "id", "merchant_ref", "payment_ref", "amount_minor",
-        "currency", name="uq_payment_receipt_snapshot",
+        "tenant_id",
+        "branch_id",
+        "id",
+        "merchant_ref",
+        "payment_ref",
+        "amount_minor",
+        "currency",
+        name="uq_payment_receipt_snapshot",
     ),
     CheckConstraint(
         "amount_minor > 0 AND currency = 'INR' AND provider = 'fake'",

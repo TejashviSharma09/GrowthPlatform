@@ -1,8 +1,14 @@
 """Verified inbox, financial effect and reconciliation work records."""
 
 from sqlalchemy import (
-    BigInteger, CheckConstraint, Column, DateTime, ForeignKeyConstraint, String,
-    UniqueConstraint, Uuid,
+    BigInteger,
+    CheckConstraint,
+    Column,
+    DateTime,
+    ForeignKeyConstraint,
+    String,
+    UniqueConstraint,
+    Uuid,
 )
 
 from app.modules.bookings.models import scoped_fk
@@ -16,9 +22,7 @@ payment_inbox = branch_record(
     Column("kind", String(24), nullable=False),
     Column("result", String(24), nullable=False),
     UniqueConstraint("tenant_id", "branch_id", "merchant_ref", "event_id", name="uq_inbox_event"),
-    CheckConstraint(
-        "result IN ('received','applied','ignored','review')", name="ck_inbox_result"
-    ),
+    CheckConstraint("result IN ('received','applied','ignored','review')", name="ck_inbox_result"),
 )
 
 receipt = branch_record(
@@ -30,11 +34,24 @@ receipt = branch_record(
     Column("currency", String(3), nullable=False),
     scoped_fk("payment_id", "payment_attempt", "fk_receipt_payment"),
     ForeignKeyConstraint(
-        ["tenant_id", "branch_id", "payment_id", "merchant_ref", "payment_ref",
-         "amount_minor", "currency"],
-        ["payment_attempt.tenant_id", "payment_attempt.branch_id", "payment_attempt.id",
-         "payment_attempt.merchant_ref", "payment_attempt.payment_ref",
-         "payment_attempt.amount_minor", "payment_attempt.currency"],
+        [
+            "tenant_id",
+            "branch_id",
+            "payment_id",
+            "merchant_ref",
+            "payment_ref",
+            "amount_minor",
+            "currency",
+        ],
+        [
+            "payment_attempt.tenant_id",
+            "payment_attempt.branch_id",
+            "payment_attempt.id",
+            "payment_attempt.merchant_ref",
+            "payment_attempt.payment_ref",
+            "payment_attempt.amount_minor",
+            "payment_attempt.currency",
+        ],
         name="fk_receipt_exact_capture",
     ),
     UniqueConstraint("payment_id", name="uq_receipt_attempt"),
@@ -54,7 +71,8 @@ review_case = branch_record(
     scoped_fk("payment_id", "payment_attempt", "fk_review_payment"),
     UniqueConstraint("inbox_id", name="uq_review_inbox"),
     ForeignKeyConstraint(
-        ["tenant_id", "assigned_to"], ["memberships.tenant_id", "memberships.id"],
+        ["tenant_id", "assigned_to"],
+        ["memberships.tenant_id", "memberships.id"],
         name="fk_review_assignee",
     ),
     CheckConstraint(

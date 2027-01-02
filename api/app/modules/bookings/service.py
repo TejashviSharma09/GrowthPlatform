@@ -24,11 +24,15 @@ def series_lock(db, scope, key):
 
 
 def lock_reservation(db, scope, booking_id):
-    row = db.execute(
-        select(reservation)
-        .where(own_scope(reservation, scope), reservation.c.id == booking_id)
-        .with_for_update()
-    ).mappings().one_or_none()
+    row = (
+        db.execute(
+            select(reservation)
+            .where(own_scope(reservation, scope), reservation.c.id == booking_id)
+            .with_for_update()
+        )
+        .mappings()
+        .one_or_none()
+    )
     if row is None:
         raise HTTPException(404, "Reservation not found")
     return row
@@ -37,8 +41,13 @@ def lock_reservation(db, scope, booking_id):
 def journal(db, scope, booking_id, version, status, reason):
     db.execute(
         insert(booking_event).values(
-            id=uuid4(), **scoped_values(scope), reservation_id=booking_id,
-            version=version, status=status, actor_id=scope.membership_id, reason=reason,
+            id=uuid4(),
+            **scoped_values(scope),
+            reservation_id=booking_id,
+            version=version,
+            status=status,
+            actor_id=scope.membership_id,
+            reason=reason,
         )
     )
 
@@ -51,12 +60,16 @@ def change_state(db, scope, row, target, reason, *, expected_version=None, **val
     if not transition_allowed(RESERVATION, row["status"], target):
         raise HTTPException(409, "Invalid reservation transition")
     new_version = row["version"] + 1
-    result = db.execute(
-        update(reservation)
-        .where(own_scope(reservation, scope), reservation.c.id == row["id"])
-        .values(status=target, version=new_version, **values)
-        .returning(reservation)
-    ).mappings().one()
+    result = (
+        db.execute(
+            update(reservation)
+            .where(own_scope(reservation, scope), reservation.c.id == row["id"])
+            .values(status=target, version=new_version, **values)
+            .returning(reservation)
+        )
+        .mappings()
+        .one()
+    )
     if occupies_capacity(row["status"]) and not occupies_capacity(target):
         release_capacity(db, scope, row["id"])
     journal(db, scope, row["id"], new_version, target, reason)

@@ -21,19 +21,31 @@ from app.modules.payments.models import payment_inbox, receipt, review_case
 
 
 def lock_payment(db, scope, payment_id):
-    payment = db.execute(select(payment_attempt).where(
-        own_scope(payment_attempt, scope), payment_attempt.c.id == payment_id
-    ).with_for_update()).mappings().one_or_none()
+    payment = (
+        db.execute(
+            select(payment_attempt)
+            .where(own_scope(payment_attempt, scope), payment_attempt.c.id == payment_id)
+            .with_for_update()
+        )
+        .mappings()
+        .one_or_none()
+    )
     if payment is None:
         raise HTTPException(404, "Payment attempt not found")
     return payment
 
 
 def review(db, scope, inbox_id, payment_id, reason):
-    db.execute(insert(review_case).values(
-        id=uuid4(), **scoped_values(scope), inbox_id=inbox_id, payment_id=payment_id,
-        reason=reason, assigned_to=scope.membership_id,
-    ))
+    db.execute(
+        insert(review_case).values(
+            id=uuid4(),
+            **scoped_values(scope),
+            inbox_id=inbox_id,
+            payment_id=payment_id,
+            reason=reason,
+            assigned_to=scope.membership_id,
+        )
+    )
     return "review"
 
 
@@ -41,22 +53,43 @@ def process(db, scope, event, raw, gateway):
     """Caller authenticated the raw bytes and owns transaction; no remote calls."""
     series_lock(db, scope, f"event:{event.merchant_ref}:{event.event_id}")
     digest = hashlib.sha256(raw).hexdigest()
-    existing = db.execute(select(payment_inbox).where(
-        own_scope(payment_inbox, scope), payment_inbox.c.event_id == event.event_id,
-        payment_inbox.c.merchant_ref == event.merchant_ref,
-    )).mappings().one_or_none()
+    existing = (
+        db.execute(
+            select(payment_inbox).where(
+                own_scope(payment_inbox, scope),
+                payment_inbox.c.event_id == event.event_id,
+                payment_inbox.c.merchant_ref == event.merchant_ref,
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
     if existing is not None:
         if existing["payload_hash"] != digest:
             raise HTTPException(409, "Event ID reused with different body")
         return {"result": existing["result"], "replay": True}
     inbox_id = uuid4()
-    db.execute(insert(payment_inbox).values(
-        id=inbox_id, **scoped_values(scope), merchant_ref=event.merchant_ref,
-        event_id=event.event_id, payload_hash=digest, kind=event.kind, result="received",
-    ))
-    source = db.execute(select(payment_attempt).where(
-        own_scope(payment_attempt, scope), payment_attempt.c.order_ref == event.order_ref,
-    )).mappings().one_or_none()
+    db.execute(
+        insert(payment_inbox).values(
+            id=inbox_id,
+            **scoped_values(scope),
+            merchant_ref=event.merchant_ref,
+            event_id=event.event_id,
+            payload_hash=digest,
+            kind=event.kind,
+            result="received",
+        )
+    )
+    source = (
+        db.execute(
+            select(payment_attempt).where(
+                own_scope(payment_attempt, scope),
+                payment_attempt.c.order_ref == event.order_ref,
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
     if source is None or event.merchant_ref != gateway.merchant(scope.branch_id):
         result = review(db, scope, inbox_id, None, "merchant_or_order_mismatch")
     else:
@@ -75,22 +108,28 @@ def process(db, scope, event, raw, gateway):
             if payment["payment_ref"] != event.payment_ref or payment["status"] != "captured":
                 result = review(db, scope, inbox_id, payment["id"], "dispute_mismatch")
             else:
-                db.execute(update(payment_attempt).where(
-                    own_scope(payment_attempt, scope), payment_attempt.c.id == payment["id"]
-                ).values(status="disputed"))
+                db.execute(
+                    update(payment_attempt)
+                    .where(own_scope(payment_attempt, scope), payment_attempt.c.id == payment["id"])
+                    .values(status="disputed")
+                )
                 result = review(db, scope, inbox_id, payment["id"], "dispute")
         else:
             # Monotonic capture: late pending/failed/unknown cannot reverse it.
             if transition_allowed(PAYMENT, payment["status"], event.kind):
-                db.execute(update(payment_attempt).where(
-                    own_scope(payment_attempt, scope), payment_attempt.c.id == payment["id"]
-                ).values(status=event.kind))
+                db.execute(
+                    update(payment_attempt)
+                    .where(own_scope(payment_attempt, scope), payment_attempt.c.id == payment["id"])
+                    .values(status=event.kind)
+                )
                 result = "applied"
             else:
                 result = "ignored"
-    db.execute(update(payment_inbox).where(
-        own_scope(payment_inbox, scope), payment_inbox.c.id == inbox_id
-    ).values(result=result))
+    db.execute(
+        update(payment_inbox)
+        .where(own_scope(payment_inbox, scope), payment_inbox.c.id == inbox_id)
+        .values(result=result)
+    )
     return {"result": result, "replay": False}
 
 
@@ -98,30 +137,47 @@ def capture(db, scope, booking, payment, event, inbox_id):
     if not event.payment_ref:
         return review(db, scope, inbox_id, payment["id"], "missing_capture_reference")
     series_lock(db, scope, f"capture:{event.payment_ref}")
-    existing = db.execute(select(receipt).where(
-        own_scope(receipt, scope), receipt.c.payment_ref == event.payment_ref,
-        receipt.c.merchant_ref == payment["merchant_ref"],
-    )).mappings().one_or_none()
+    existing = (
+        db.execute(
+            select(receipt).where(
+                own_scope(receipt, scope),
+                receipt.c.payment_ref == event.payment_ref,
+                receipt.c.merchant_ref == payment["merchant_ref"],
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
     if existing is not None:
         if existing["payment_id"] == payment["id"]:
             return "ignored"
         return review(db, scope, inbox_id, payment["id"], "capture_reference_reused")
     if not transition_allowed(PAYMENT, payment["status"], "captured"):
         return review(db, scope, inbox_id, payment["id"], "conflicting_capture")
-    db.execute(update(payment_attempt).where(
-        own_scope(payment_attempt, scope), payment_attempt.c.id == payment["id"]
-    ).values(status="captured", payment_ref=event.payment_ref))
-    db.execute(insert(receipt).values(
-        id=uuid4(), **scoped_values(scope), payment_id=payment["id"],
-        merchant_ref=payment["merchant_ref"], payment_ref=event.payment_ref,
-        amount_minor=payment["amount_minor"], currency=payment["currency"],
-    ))
+    db.execute(
+        update(payment_attempt)
+        .where(own_scope(payment_attempt, scope), payment_attempt.c.id == payment["id"])
+        .values(status="captured", payment_ref=event.payment_ref)
+    )
+    db.execute(
+        insert(receipt).values(
+            id=uuid4(),
+            **scoped_values(scope),
+            payment_id=payment["id"],
+            merchant_ref=payment["merchant_ref"],
+            payment_ref=event.payment_ref,
+            amount_minor=payment["amount_minor"],
+            currency=payment["currency"],
+        )
+    )
     now = datetime.now(UTC)
     if booking["mode"] != "manual" and booking["status"] == "held":
         quote = quote_for_booking(db, scope, booking)
         if (
-            booking["hold_until"] > now and booking["starts_at"] > now
-            and quote["expires_at"] > now and quote["status"] == "accepted"
+            booking["hold_until"] > now
+            and booking["starts_at"] > now
+            and quote["expires_at"] > now
+            and quote["status"] == "accepted"
         ):
             # Same transaction as capture and receipt. No network or notification.
             change_state(db, scope, booking, "confirmed", "verified_deposit")
@@ -135,12 +191,22 @@ def capture(db, scope, booking, payment, event, inbox_id):
 
 
 def process_refund(db, scope, payment, event, inbox_id):
-    row = db.execute(select(refund).where(
-        own_scope(refund, scope), refund.c.payment_id == payment["id"],
-        refund.c.external_ref == event.refund_ref,
-    ).with_for_update()).mappings().one_or_none()
+    row = (
+        db.execute(
+            select(refund)
+            .where(
+                own_scope(refund, scope),
+                refund.c.payment_id == payment["id"],
+                refund.c.external_ref == event.refund_ref,
+            )
+            .with_for_update()
+        )
+        .mappings()
+        .one_or_none()
+    )
     if (
-        row is None or payment["payment_ref"] != event.payment_ref
+        row is None
+        or payment["payment_ref"] != event.payment_ref
         or row["amount_minor"] != event.amount_minor
     ):
         return review(db, scope, inbox_id, payment["id"], "refund_mismatch")
@@ -149,9 +215,11 @@ def process_refund(db, scope, payment, event, inbox_id):
         return "ignored"
     if not transition_allowed(REFUND, row["status"], target):
         return review(db, scope, inbox_id, payment["id"], "refund_state_conflict")
-    db.execute(update(refund).where(
-        own_scope(refund, scope), refund.c.id == row["id"]
-    ).values(status=target, version=row["version"] + 1))
+    db.execute(
+        update(refund)
+        .where(own_scope(refund, scope), refund.c.id == row["id"])
+        .values(status=target, version=row["version"] + 1)
+    )
     if target == "pending_reconciliation":
         return review(db, scope, inbox_id, payment["id"], "refund_unknown")
     return "applied"

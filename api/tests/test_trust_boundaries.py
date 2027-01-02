@@ -7,7 +7,11 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.core.database import build_engine
 from app.core.settings import Settings
+from app.modules.bookings import models as booking_models  # noqa: F401
+from app.modules.capacity import models as capacity_models  # noqa: F401
 from app.modules.catalogue import models as catalogue_models  # noqa: F401
+from app.modules.channels import delivery_models  # noqa: F401
+from app.modules.channels import models as channel_models  # noqa: F401
 from app.modules.crm import models as crm_models  # noqa: F401
 from app.modules.identity import auth_models  # noqa: F401
 from app.modules.identity.models import (
@@ -21,6 +25,10 @@ from app.modules.identity.models import (
     tenants,
     users,
 )
+from app.modules.payments import models as payment_models  # noqa: F401
+from app.modules.quotes import models as quote_models  # noqa: F401
+from app.modules.social import models as social_models  # noqa: F401
+from app.modules.whatsapp import models as whatsapp_models  # noqa: F401
 
 DB_ONLY = pytest.mark.skipif(
     os.getenv("RUN_DB_TESTS") != "1", reason="requires provisioned disposable PostgreSQL"
@@ -76,6 +84,30 @@ def test_schema_registered_and_has_composite_grants():
         "lead_activity",
         "crm_outbox",
         "crm_import_batch",
+        "quote_version",
+        "reservation",
+        "booking_event",
+        "payment_attempt",
+        "refund",
+        "capacity_resource",
+        "capacity_session",
+        "capacity_allocation",
+        "capacity_seat_claim",
+        "payment_inbox",
+        "payment_receipt",
+        "payment_review",
+        "channel_conversation",
+        "channel_inbox",
+        "channel_outbox",
+        "channel_tenant_control",
+        "channel_permission",
+        "channel_delivery",
+        "channel_delivery_event",
+        "whatsapp_preview_setup",
+        "social_campaign",
+        "social_comment",
+        "social_event",
+        "social_metric",
     }
     assert {tuple(fk.column_keys) for fk in branch_grants.foreign_key_constraints} == {
         ("tenant_id", "membership_id"),

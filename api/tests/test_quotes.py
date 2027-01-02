@@ -31,9 +31,7 @@ from app.modules.quotes.money import Amounts, calculate
 
 
 def test_quote_math_and_rounding():
-    assert calculate(1_800_000, 1, 200_000, 0, 0, 2000) == Amounts(
-        2_000_000, 2_000_000, 400_000
-    )
+    assert calculate(1_800_000, 1, 200_000, 0, 0, 2000) == Amounts(2_000_000, 2_000_000, 400_000)
     assert calculate(1, 1, 0, 0, 0, 5000).deposit_minor == 1
     assert calculate(0, 1, 0, 0, 0, 10000).deposit_minor == 0
     assert calculate(500, 2, 100, 20, 120, 2000) == Amounts(1120, 1000, 200)
@@ -190,9 +188,12 @@ def test_versioned_quote(catalogue_fixture, monkeypatch):  # noqa: F811
             history = client.get("/v1/quotes" + query + f"&request_id={request_id}").json()
             assert [r["status"] for r in history] == ["accepted", "superseded"]
             for t, b in ((other, bb), (scope.tenant_id, ba2)):
-                assert client.get(
-                    f"/v1/quotes?tenant={t}&branch={b}&request_id={request_id}"
-                ).status_code == 404
+                assert (
+                    client.get(
+                        f"/v1/quotes?tenant={t}&branch={b}&request_id={request_id}"
+                    ).status_code
+                    == 404
+                )
             # A separate enquiry captures a manager-entered unit price and expires.
             bridal = next(o for o in offers if o["slug"] == "bridal-consultation")
             response = client.post(
@@ -236,9 +237,7 @@ def test_versioned_quote(catalogue_fixture, monkeypatch):  # noqa: F811
             monkeypatch.setattr(quote_routes, "datetime", FutureClock)
             assert client.patch(enquiry_quote, json=accepted, headers=headers).status_code == 409
             assert (
-                client.patch(
-                    enquiry_quote, json={"status": "expired"}, headers=headers
-                ).status_code
+                client.patch(enquiry_quote, json={"status": "expired"}, headers=headers).status_code
                 == 200
             )
         runtime = build_engine(Settings())

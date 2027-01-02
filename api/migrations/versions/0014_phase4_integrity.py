@@ -18,8 +18,15 @@ def upgrade():
         "fk_receipt_exact_capture",
         "payment_receipt",
         "payment_attempt",
-        ["tenant_id", "branch_id", "payment_id", "merchant_ref", "payment_ref",
-         "amount_minor", "currency"],
+        [
+            "tenant_id",
+            "branch_id",
+            "payment_id",
+            "merchant_ref",
+            "payment_ref",
+            "amount_minor",
+            "currency",
+        ],
         ["tenant_id", "branch_id", "id", "merchant_ref", "payment_ref", "amount_minor", "currency"],
     )
     op.create_foreign_key(
