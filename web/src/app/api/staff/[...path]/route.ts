@@ -9,13 +9,13 @@ async function handle(req: NextRequest, { params }: { params: Promise<{ path: st
   const tenant = req.nextUrl.searchParams.get("tenant") ?? "";
   const branch = req.nextUrl.searchParams.get("branch") ?? "";
   if (!uuid.test(tenant) || !uuid.test(branch)) return new NextResponse(null, { status: 422 });
-  const allowed = (req.method === "POST" && ["leads/handover", "outbox/ack", "imports"].includes(joined)) || (req.method === "GET" && ["leads", "reports/lead-funnel"].includes(joined))
+  const allowed = (req.method === "POST" && ["leads/handover", "outbox/ack", "imports", "operations/commercial/staff-time"].includes(joined)) || (req.method === "GET" && ["leads", "reports/lead-funnel", "operations/staff", "operations/manager", "operations/owner", "operations/report-details"].includes(joined))
     || (path[0] === "leads" && uuid.test(path[1] ?? "") && (
       (req.method === "PATCH" && path.length === 2) || (req.method === "POST" && path.length === 3 && path[2] === "activities")
     ));
   if (!allowed) return new NextResponse(null, { status: 404 });
   const query = new URLSearchParams({ tenant, branch });
-  for (const key of ["status", "offset", "limit", "days", "source"]) {
+  for (const key of ["status", "offset", "limit", "days", "source", "start", "end", "basis"]) {
     const value = req.nextUrl.searchParams.get(key);
     if (value !== null) query.set(key, value);
   }

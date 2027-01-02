@@ -22,6 +22,10 @@ from app.modules.crm.routes import router as crm_router
 from app.modules.feedback.routes import router as feedback_router
 from app.modules.identity.auth import router as auth_router
 from app.modules.identity.scope import router as scope_router
+from app.modules.operations.commercial_routes import router as commercial_router
+from app.modules.operations.routes import router as operations_router
+from app.modules.operations.rule_routes import router as rule_router
+from app.modules.operations.view_routes import router as view_router
 from app.modules.payments.routes import router as payment_router
 from app.modules.quotes.routes import router as quote_router
 from app.modules.social.routes import router as social_router
@@ -62,6 +66,10 @@ async def security_headers(request: Request, call_next):
 
 app.include_router(auth_router)
 app.include_router(ai_router)
+app.include_router(operations_router)
+app.include_router(rule_router)
+app.include_router(view_router)
+app.include_router(commercial_router)
 app.include_router(scope_router)
 app.include_router(catalogue_router)
 app.include_router(followup_router)

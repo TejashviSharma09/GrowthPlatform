@@ -112,6 +112,14 @@ def test_schema_registered_and_has_composite_grants():
         "customer_feedback",
         "google_review_preview",
         "ai_preview_run",
+        "outcome_event",
+        "retention_task",
+        "loyalty_entry",
+        "retention_campaign",
+        "inventory_product",
+        "inventory_movement",
+        "inventory_purchase_preview",
+        "staff_work_time",
     }
     assert {tuple(fk.column_keys) for fk in branch_grants.foreign_key_constraints} == {
         ("tenant_id", "membership_id"),

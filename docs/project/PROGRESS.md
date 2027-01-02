@@ -133,3 +133,12 @@ stale schema tests; actual PostgreSQL, CI and founder evidence remain open.
 | 6.10 | Multimodal AI | READY_FOR_REVIEW | [6J implementation](phase6/J.md); founder and live gates pending |
 | 6.11 | AI security | READY_FOR_REVIEW | [6K implementation](phase6/K.md); founder and live gates pending |
 | 6.12 | Evals and LLMOps | READY_FOR_REVIEW | [6L implementation](phase6/L.md); founder and live gates pending |
+
+## Phase 7 — retention, BI and operations
+
+| ID | Task | Status | Evidence / next action |
+|---|---|---|---|
+| 7.1 | Outcome ledger | READY_FOR_REVIEW | [Ledger](phase7/LEDGER.md); local verification and founder review pending |
+| 7.2 | Rules engine | READY_FOR_REVIEW | [Rules](phase7/RULES.md); PostgreSQL and founder review pending |
+| 7.3 | Staff, manager, owner views | READY_FOR_REVIEW | [Views](phase7/VIEWS.md); database and browser review pending |
+| 7.4 | Optional commercial modules | READY_FOR_REVIEW | [Commercial](phase7/COMMERCIAL.md); database, pilot and founder review pending |
